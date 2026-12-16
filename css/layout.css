@@ -1,0 +1,243 @@
+
+.v2-task-head .v2-head-actions {gap:8px; padding-right:var(--task-scrollbar-width,0px);}
+:root[data-theme] .v2-task-head .v2-head-actions > button.quiet-button {width:32px;min-width:32px;height:36px;min-height:36px;padding:0;box-sizing:border-box;line-height:1;}
+:root[data-theme] .v2-task-head .v2-head-actions > button[data-action="task-views"],
+:root[data-theme] .v2-rows .task-row > [data-action="task-options"] {width:24px;min-width:24px;flex:none;padding:0;box-sizing:border-box;display:grid;place-items:center;font-size:20px;line-height:1;font-family:inherit;font-weight:400;letter-spacing:normal;}
+@media(max-width:760px){
+:root[data-theme] .v2-task-head .v2-head-actions > button.quiet-button {width:44px;min-width:44px;height:44px;min-height:44px;}
+:root[data-theme] .v2-task-head .v2-head-actions > button[data-action="task-views"],
+:root[data-theme] .v2-rows .task-row > [data-action="task-options"] {width:34px;min-width:34px;}
+}
+
+
+
+/* Keep the compact list selector and its actions on one shared toolbar. */
+.calendar-workspace .compact-reminders .v2-task-head{flex-wrap:nowrap;align-items:center;gap:12px;min-width:0;}
+.calendar-workspace .compact-reminders .v2-task-head > .task-list-picker.field{flex:1 1 0;min-width:0;width:0;}
+.calendar-workspace .compact-reminders .v2-task-head > .v2-head-actions{flex:0 0 auto;margin-left:0;align-items:center;}
+
+
+
+/* Shared notes/diary layout: common header axis, flat editor, quiet dividers. */
+#main.notes-page .notes-toolbar [data-action="new-note"],
+#main.notes-page #inline-note .inline-editor-heading .note-menu {
+ width:32px;min-width:32px;height:32px;min-height:32px;flex:0 0 32px;
+ padding:0!important;margin:0;display:grid;place-items:center;line-height:1;font-size:20px;
+}
+#main.notes-page .notes-toolbar [data-action="new-note"] {margin-left:auto;}
+#main.notes-page #inline-note .inline-editor-heading {align-items:center;min-height:32px;gap:12px;flex:0 0 auto;}
+:root[data-theme] #main.notes-page #inline-note .inline-editor-heading .note-editor-title {
+ flex:1 1 0;min-width:0;height:32px;min-height:32px;padding:0!important;margin:0;line-height:1.3;
+}
+:root[data-theme] #main.notes-page #inline-note :is(.note-editor-title,.note-editor-body),
+:root[data-theme] #main.notes-page #inline-note :is(.note-editor-title,.note-editor-body):is(:focus,:focus-visible,:active) {
+ border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;caret-color:var(--fp-text);
+}
+
+#main.notes-page .notes-index .notes-list {gap:9px;padding-bottom:8px;}
+:root[data-theme] #main.notes-page .notes-index .note-card {position:relative;padding:10px 12px 12px;border-radius:8px;}
+/* An inset divider between neighbouring notes, independent of selection. */
+#main.notes-page .notes-list .note-card + .note-card::before {
+ content:"";position:absolute;top:-6px;left:12px;right:12px;height:1px;
+ background:var(--plan-divider);opacity:.65;pointer-events:none;
+}
+#main.notes-page .notes-index .note-group {padding-inline:12px;}
+@media(min-width:761px){
+ #main.notes-page>.notes-columns>.notes-index {padding-top:16px!important;}
+ #main.notes-page .notes-index>.notes-toolbar {height:32px;min-height:32px;margin:0 0 12px;padding:0;align-items:center;}
+ #main.notes-page>.notes-columns.has-note>.notes-content {padding-top:16px!important;}
+}
+@media(min-width:1000px){
+ #main.notes-page>.notes-columns {grid-template-columns:320px minmax(180px,314px) minmax(0,1fr);column-gap:0!important;}
+ #main.notes-page>.notes-columns>.notes-index {padding-left:12px!important;padding-right:12px!important;}
+ #main.notes-page>.notes-columns>.notes-content {padding-left:24px!important;}
+ #main.notes-page .notes-toolbar .folders-toggle {display:none!important;}
+}
+@media (min-width:761px) and (max-width:999px){
+ #main.notes-page>.notes-columns>.notes-index {padding-left:8px!important;padding-right:8px!important;}
+ #main.notes-page .notes-toolbar .folders-toggle {display:grid;place-items:center;}
+}
+@media(max-width:760px){
+ #main.notes-page .notes-toolbar [data-action="new-note"],
+ #main.notes-page #inline-note .inline-editor-heading .note-menu,
+ #folder-layer .catalog-actions [data-action="new-folder"] {width:44px;min-width:44px;height:44px;min-height:44px;flex-basis:44px;}
+ #main.notes-page #inline-note .inline-editor-heading .note-editor-title {height:44px;min-height:44px;}
+}
+
+
+
+/* Same surface and edge tokens as the CRM deal card, with stable border sizing. */
+:root[data-theme] #main.notes-page .notes-index .note-card{border:1px solid transparent;}
+:root[data-theme] #main.notes-page .notes-index .note-card:is(.selected,.pinned-note){background:var(--fp-card);border-color:var(--fp-card-edge);}
+:root[data-theme] #main.notes-page .notes-list .note-card + .note-card::before{background:color-mix(in srgb,var(--fp-border) 67%,var(--fp-bg));opacity:1;}
+:root[data-theme] .note-folder-catalog .v2-list-name{min-width:0;overflow:hidden;white-space:nowrap!important;overflow-wrap:normal!important;}
+.note-folder-catalog .v2-list-name>span,.note-folder-catalog .folder-all-name{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;overflow-wrap:normal!important;}
+#main.notes-page .notes-toolbar [data-action="note-markdown-menu"]{margin-left:auto;width:32px;min-width:32px;height:32px;min-height:32px;flex:0 0 32px;padding:0!important;display:grid;place-items:center;line-height:1;font-size:20px;}
+#main.notes-page .notes-toolbar [data-action="new-note"]{margin-left:0;}
+textarea[data-note-source][hidden]{display:none!important;}
+:root[data-theme] .rich-note-body{display:block;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;resize:none;cursor:text;outline:none!important;box-shadow:none!important;border:0!important;background:transparent!important;caret-color:var(--fp-text);min-height:160px;}
+#inline-note .rich-note-body{flex:1 1 auto;min-height:100px;}
+.rich-note-body .plan-link{cursor:pointer;user-select:text;}
+@media(max-width:760px){#main.notes-page .notes-toolbar [data-action="note-markdown-menu"]{width:44px;min-width:44px;height:44px;min-height:44px;flex-basis:44px;}}
+
+/* v0.2.29: full catalog-row hit area, independent child controls. */
+div.v2-list-row[data-list-drop],div.v2-list-row[data-folder-drop]{cursor:pointer;}
+
+
+
+/* Parent title emphasis; consistent optical centers for tree and menu actions. */
+:root[data-theme] .v2-rows .task-row.is-parent-task .task-name{font-weight:650;}
+:root[data-theme] .v2-rows .task-row > :is([data-action="collapse-tree"],[data-action="task-options"]){width:24px;min-width:24px;height:36px;min-height:36px;flex:0 0 24px;box-sizing:border-box;display:grid;place-items:center;align-self:center;padding:0!important;margin:0;line-height:1;}
+.v2-rows .task-row .task-tree-chevron,.v2-rows .task-row .task-row-ellipsis{display:block;width:16px;height:16px;flex:none;transform:none;}
+.v2-rows .task-row .task-tree-chevron{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.v2-rows .task-row .task-row-ellipsis{fill:currentColor;stroke:none;}
+/* Only the text starts lower: preserve the original editor title and toolbar axis. */
+@media(min-width:1000px){
+:root[data-theme] #main.notes-page #inline-note .rich-note-body{padding-top:26px;}
+}
+@media(max-width:760px){
+:root[data-theme] .v2-rows .task-row > :is([data-action="collapse-tree"],[data-action="task-options"]){width:34px;min-width:34px;height:44px;min-height:44px;flex-basis:34px;}
+}
+
+
+
+/* Desktop primary navigation: selection only changes the glass layer, not row geometry. */
+@media(min-width:761px){
+ :root body .app-frame > .glass-nav > .nav-item:is([data-page="calendar"],[data-page="tasks"],[data-page="notes"],[data-page="diary"]){
+  box-sizing:border-box;flex:0 0 37px!important;height:37px!important;min-height:37px!important;max-height:37px!important;margin-top:0!important;
+ }
+}
+
+
+
+/* Reference: top mark at x=26, y=22 from the desktop rail origin; match the reference gap above search. */
+@media(min-width:761px){
+ :root body.rail-expanded .app-frame > .glass-nav .rail-header{padding:22px 0 0 12.5px;height:82px;align-items:flex-start;box-sizing:border-box;}
+ :root body.rail-expanded .app-frame > .glass-nav .rail-brand{flex:0 0 123.2px;width:123.2px;max-width:123.2px;height:auto;align-items:flex-start;}
+ :root body.rail-expanded .app-frame > .glass-nav .rail-brand img{width:123.2px!important;max-width:123.2px!important;max-height:none!important;height:auto;}
+ /* CRM published RC.2: 82px brand block, zero top navigation padding. Offset the rail flex gap. */
+ :root body.rail-expanded .app-frame > .glass-nav .rail-search{margin-top:-2px;}
+}
+/* Original transparent SVG product artwork, cropped to its own proportions. Preserve 40px row height. */
+#context-menu.context-menu:has(.product-menu){padding:12px!important;}
+#context-menu .product-menu{width:max-content!important;justify-items:center;gap:4px;}
+#context-menu .product-menu a{height:32px;width:83px;min-width:0;box-sizing:border-box;padding:4px 8px;display:grid;place-items:center;}
+#context-menu .product-menu img{display:block;height:auto;max-height:23.8px;max-width:none;object-fit:contain;}
+
+
+
+:root[data-theme] .calendar-workspace .compact-reminders .task-list-picker.field{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;padding:0 12px!important;background-image:none!important;cursor:pointer;font:inherit;font-size:13px;font-weight:400;}
+.task-list-picker>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.task-list-picker>svg,.plan-task-picker-menu button>svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--fp-muted);}
+:root[data-theme] #context-menu.plan-task-picker-menu{min-width:0!important;max-width:none!important;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;inset:auto;}
+:root[data-theme] #context-menu.plan-task-picker-menu button{display:flex;justify-content:space-between!important;gap:10px;width:100%;text-align:left!important;}
+.plan-task-picker-menu button>span{min-width:0;overflow-wrap:anywhere;}
+.plan-task-picker-menu button[aria-checked=true]{background:var(--fp-hover);}
+.plan-task-picker-menu .picker-empty{padding:10px;color:var(--fp-muted);font-size:13px;}
+@media(max-width:760px){:root[data-theme] #context-menu.plan-task-picker-menu{bottom:auto!important;right:auto!important;inset:unset!important;left:var(--picker-left)!important;top:var(--picker-top)!important;width:var(--picker-width)!important;max-height:var(--picker-height)!important;border-radius:9px;padding:4px;}}
+
+
+
+/* Same geometry and tokens as the CRM segmented control. Native radios retain keyboard navigation. */
+#settings-form .plan-theme-segment{display:inline-flex;align-items:stretch;width:max-content;max-width:100%;border:1px solid var(--fp-border);border-radius:7px;background:var(--fp-side);padding:3px;gap:2px;box-sizing:border-box;}
+#settings-form .plan-theme-option{position:relative;display:flex;align-items:stretch;min-width:0;margin:0;padding:0;cursor:pointer;}
+#settings-form .plan-theme-option>input[type=radio]{position:absolute;width:1px;height:1px;min-width:0;min-height:0;padding:0;margin:0;border:0;opacity:0;clip-path:inset(50%);}
+#settings-form .plan-theme-option>span{display:flex;align-items:center;justify-content:center;white-space:nowrap;border:0;background:transparent;border-radius:5px;padding:5px 9px;color:var(--fp-muted);font:inherit;font-size:14px;line-height:1.45;font-weight:400;}
+#settings-form .plan-theme-option:hover>span{color:var(--fp-text);}
+#settings-form .plan-theme-option>input:checked+span{background:var(--fp-selected);color:var(--fp-text);font-weight:530;}
+#settings-form .plan-theme-option>input:focus-visible+span{outline:2px solid var(--fp-ring);outline-offset:-2px;}
+@media(max-width:760px){#settings-form .plan-theme-option>span{min-height:38px;}}
+
+
+
+/* v0.2.40 — flat settings, CRM-aligned controls and unobtrusive text focus */
+:root[data-theme] .settings-page{width:100%;max-width:none;margin:0;padding:0 0 32px;box-sizing:border-box;}
+.settings-page .settings-heading{display:flex;justify-content:flex-end;align-items:center;min-height:30px;margin:0 0 4px;gap:0;}
+.settings-page .settings-author-link{font-size:12px;line-height:1.45;white-space:normal;text-align:right;}
+.settings-page .author-link-break{display:none}.settings-page .author-link-space{display:inline}
+#settings-form{width:100%;max-width:960px;margin:0;display:block;}
+#settings-form .plan-settings-section{padding:24px 0 20px;margin:0;border-bottom:1px solid var(--plan-divider,var(--fp-border));}
+#settings-form .plan-settings-section:first-child{padding-top:4px;}
+#settings-form .plan-settings-section:last-child{border-bottom:0;}
+#settings-form .plan-settings-section h2{font-size:17px;font-weight:600;line-height:1.35;letter-spacing:-.012em;margin:0 0 12px;color:var(--fp-text);}
+#settings-form .plan-setting-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);align-items:center;column-gap:32px;min-height:52px;padding:12px 0;box-sizing:border-box;}
+#settings-form .plan-setting-label{min-width:0;}
+#settings-form .plan-setting-name{font-size:14px;line-height:1.45;font-weight:500;color:var(--fp-text);}
+#settings-form .plan-setting-label p,#settings-form .plan-settings-footnote,#settings-form .plan-settings-help p{font-size:12px;line-height:1.5;color:var(--fp-muted);margin:4px 0 0;}
+#settings-form .plan-settings-footnote{max-width:620px;margin-top:8px;}
+#settings-form .plan-setting-control{display:flex;align-items:center;justify-content:flex-start;min-width:0;gap:12px;}
+#settings-form .plan-setting-control>.form-field{width:100%;max-width:250px;}
+#settings-form .plan-setting-control>.form-field>.form-label{display:none;}
+#settings-form .plan-setting-control .field{font-size:14px;min-height:38px;}
+#settings-form .plan-settings-hours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:250px;}
+#settings-form .plan-settings-hours .form-label{font-size:12px;line-height:1.4;margin-bottom:4px;}
+#settings-form .plan-settings-save-row{display:flex;justify-content:flex-end;max-width:100%;padding:12px 0 0;}
+#settings-form .settings-save{margin:0;}
+#settings-form .plan-settings-help{margin-top:12px;max-width:640px;}
+#settings-form .plan-settings-help summary{font-size:12px;color:var(--fp-muted);min-height:0;line-height:1.5;}
+#settings-form .plan-settings-help p{margin:8px 0;}
+#settings-form .plan-restore-button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+#settings-form .plan-setting-control :is(button,.secondary-button){max-width:100%;font-size:13px;white-space:normal;}
+:root[data-theme] :is(input.field:not([type=checkbox]):not([type=radio]),textarea.field,.task-heading-input,.note-editor-title,.note-editor-body):is(:focus,:focus-visible):not(.validation-attempted:invalid){outline:none!important;box-shadow:none!important;border-color:transparent!important;caret-color:var(--fp-text);}
+:root[data-theme] :is(input.field:not([type=checkbox]):not([type=radio]),textarea.field,.task-heading-input).validation-attempted:invalid{outline:2px solid var(--fp-danger)!important;outline-offset:1px;}
+@media(max-width:760px){
+ .settings-page .settings-heading{min-height:28px;margin-bottom:8px;}
+ #settings-form .plan-settings-section{padding:20px 0 16px;}
+ #settings-form .plan-setting-row{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 0;}
+ #settings-form .plan-setting-row:has(.plan-setting-control>input[type=checkbox]){grid-template-columns:minmax(0,1fr) auto;gap:12px;}
+ #settings-form .plan-setting-control{max-width:100%;}
+ #settings-form .plan-setting-control .field{min-height:44px;font-size:16px;}
+ #settings-form .plan-theme-option>span{padding-inline:8px;font-size:13px;}
+ #settings-form .plan-settings-save-row{justify-content:flex-start;}
+}
+
+
+
+@media(min-width:761px){:root body:not(.rail-expanded) .app-frame > .glass-nav .rail-brand img{width:33.6px!important;max-width:100%;height:auto!important;max-height:38px;object-fit:contain;}}
+.settings-page .plan-settings-layout{display:grid;grid-template-columns:244px minmax(0,1fr);column-gap:28px;align-items:start;min-width:0;}
+.plan-settings-catalog{display:flex;flex-direction:column;gap:4px;padding:8px 16px 8px 0;border-right:1px solid var(--plan-divider,var(--fp-border));min-width:0;align-self:stretch;}
+:root[data-theme] .plan-settings-catalog .plan-settings-nav{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:38px;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:var(--fp-muted);text-align:left;font-size:13px;font-weight:400;line-height:1.4;}
+:root[data-theme] .plan-settings-nav:hover{background:var(--fp-hover);color:var(--fp-text);}
+:root[data-theme] .plan-settings-nav.selected{background:var(--fp-active,var(--fp-hover));color:var(--fp-text);font-weight:550;}
+.plan-settings-nav svg{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;}
+.plan-settings-layout #settings-form{max-width:880px;min-width:0;padding:4px 8px 24px 0;box-sizing:border-box;}
+#settings-form .plan-settings-section{border:0;padding:0 0 24px;}
+#settings-form .plan-settings-section + .plan-settings-section{border-top:1px solid var(--plan-divider,var(--fp-border));padding-top:24px;}
+#settings-form .plan-setting-row{border-bottom:1px solid var(--plan-divider,var(--fp-border));padding:14px 0;grid-template-columns:minmax(0,1fr) minmax(0,260px);column-gap:24px;}
+#settings-form .plan-setting-row:last-child{border-bottom:0;}
+#settings-form .plan-settings-section h2{margin-bottom:8px;font-size:18px;}
+#settings-form .plan-setting-control>.form-field{max-width:none;}
+#settings-form .plan-settings-saved{font-size:12px;color:var(--fp-muted);padding-top:4px;}
+#settings-form .plan-settings-hours input{min-width:0;width:100%;}
+:root[data-plan-density=compact] .v2-rows .task-row{min-height:40px;padding-top:4px;padding-bottom:4px;}
+:root[data-plan-density=compact] .v2-list-row{min-height:36px;}
+:root[data-plan-density=compact] #main.notes-page .notes-index .note-card{padding-top:6px;padding-bottom:7px;}
+:root[data-plan-motion=off] .glass-nav,:root[data-plan-motion=off] .glass-nav::before,:root[data-plan-motion=off] .glass-nav::after,:root[data-plan-motion=off] .glass-nav *,:root[data-plan-motion=off] .app-frame{transition-duration:0s!important;animation-duration:0s!important;}
+:root[data-plan-note-font=small] .rich-note-body{font-size:13px!important;}
+:root[data-plan-note-font=large] .rich-note-body{font-size:19px!important;}
+:root[data-plan-note-preview="0"] .note-card .note-body{display:none!important;}
+:root[data-plan-note-preview="1"] .note-card .note-body{-webkit-line-clamp:1!important;}
+:root[data-plan-note-preview="2"] .note-card .note-body{-webkit-line-clamp:2!important;}
+:root[data-plan-note-preview="3"] .note-card .note-body{-webkit-line-clamp:3!important;}
+@media(max-width:1120px){.settings-page .plan-settings-layout{grid-template-columns:206px minmax(0,1fr);column-gap:20px;}#settings-form .plan-setting-row{grid-template-columns:minmax(0,1fr);row-gap:8px;}#settings-form .plan-setting-row:has(.plan-setting-control>input[type=checkbox]){grid-template-columns:minmax(0,1fr) auto;}}
+@media(max-width:760px){.settings-page .plan-settings-layout{display:block;}.plan-settings-catalog{display:flex;flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid var(--plan-divider,var(--fp-border));padding:4px 0 12px;margin-bottom:20px;}.plan-settings-catalog .plan-settings-nav{flex:0 0 auto;width:auto!important;min-height:44px!important;white-space:nowrap;}.plan-settings-layout #settings-form{padding:0 0 20px;}.settings-page .settings-heading{margin-bottom:8px;}:root[data-plan-density=compact] .v2-rows .task-row{min-height:44px;}}
+
+
+
+/* Shared top utility geometry. Only calendar's header is changed, not its grid insets. */
+@media(min-width:761px){
+ #main.calendar-page>.utility-bar{padding:0;margin:15px 4px 18px;}
+}
+/* Settings: independent right-hand scrolling, stationary catalog and footer. */
+:root[data-theme] #main[data-page=settings]{overflow:hidden;}
+:root[data-theme] #main[data-page=settings]>.settings-page{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;padding:0;}
+.settings-page>.plan-settings-layout{flex:1 1 0;min-height:0;align-items:stretch;overflow:hidden;}
+.settings-page .plan-settings-catalog{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.settings-page .plan-settings-layout>#settings-form{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.settings-page>.settings-footer{flex:0 0 auto;display:flex;justify-content:flex-end;align-items:center;padding:12px var(--settings-author-inset,0px) 0 0;min-height:30px;box-sizing:border-box;}
+.settings-page>.settings-footer .settings-author-link{max-width:100%;margin:0;}
+@media(max-width:760px){
+ .settings-page>.plan-settings-layout{display:flex;flex-direction:column;}
+ .settings-page .plan-settings-catalog{flex:0 0 auto;overflow-x:auto;overflow-y:hidden;}
+ .settings-page .plan-settings-layout>#settings-form{flex:1 1 0;}
+}

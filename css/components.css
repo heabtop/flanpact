@@ -1,0 +1,397 @@
+
+/* v0.2.1: CRM/DATA source-matched desktop navigation. Mobile untouched. */
+.rail-header,.rail-search{display:none}.rail-footer{display:contents}
+@media(min-width:761px){
+ .rail-expanded .app-frame{--desktop-rail:clamp(246px,19.5vw,292px)!important}
+ :root .app-frame>.glass-nav{--rail-inset:7px;gap:2px;padding:0 var(--rail-inset) 14px;box-sizing:border-box;border-right:1px solid var(--fp-border)}
+ :root body.rail-expanded .app-frame>.glass-nav{--rail-inset:14px}
+ .rail-header{display:flex;flex-direction:column;align-items:center;flex:none;gap:2px;height:auto;padding-top:8px;margin-bottom:8px}
+ .rail-brand{height:44px;width:100%;display:flex;align-items:center;justify-content:center;min-width:0}
+ .rail-brand img{width:32px;max-height:38px;display:block;object-fit:contain}
+ .rail-toggle{width:33px;height:33px;min-height:33px;padding:0;border-radius:7px;flex:none;color:var(--fp-dim)}
+ .rail-toggle svg,.rail-search svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ .rail-expanded .rail-header{flex-direction:row;height:72px;margin:0;padding:0 0 0 12.5px;gap:6px;justify-content:space-between}
+ .rail-expanded .rail-brand{justify-content:flex-start;flex:1;max-width:181px;height:100%}
+ :root body.rail-expanded .rail-brand img{width:100%!important;max-width:181px;max-height:45.9px!important;height:auto;object-position:left center}
+ .rail-expanded .rail-search{display:flex;flex:none;height:38px;margin:10px 0 11px;align-items:center;gap:10px;padding:0 12px;border:0;border-radius:8px;background:var(--fp-field);color:var(--fp-muted);font-size:14px;text-align:left;cursor:pointer}
+ .rail-search span{flex:1;text-align:left}.rail-search kbd{font:inherit;font-size:12px;color:var(--fp-dim);white-space:nowrap}
+ .rail-search:hover{background:var(--fp-hover);color:var(--fp-text)}
+ .rail-expanded .utility-right [data-action=search]{display:none}
+ :root .app-frame>.glass-nav .nav-item{height:37px!important;min-height:37px;padding:8px 0;border-radius:7px;gap:10px;font-size:14px;box-sizing:border-box;line-height:1.4}
+ :root .app-frame>.glass-nav .nav-item svg{width:17px;height:17px;stroke-width:1.55;flex:none}
+ :root body.rail-expanded .app-frame>.glass-nav .nav-item{justify-content:flex-start;padding:8px 11px}
+ .rail-expanded .nav-label{font-size:14px;font-weight:400;line-height:1.4}.rail-expanded .nav-item.active .nav-label{font-weight:530}
+ .rail-footer{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:auto;flex:none;width:100%;padding:0;box-sizing:border-box}
+ :root .app-frame>.glass-nav .rail-footer .nav-item,:root .app-frame>.glass-nav .rail-footer .product-switch{width:36px;height:36px!important;min-height:36px;flex:none;padding:0;display:grid;place-items:center;border:0;border-radius:7px;margin:0!important;justify-content:center}
+ :root .app-frame>.glass-nav .rail-footer .nav-item[hidden]{display:none}
+ .rail-footer .nav-label{display:none!important}.rail-footer .nav-item svg{width:21px!important;height:21px!important}.rail-footer .product-switch img{width:21px;height:21px}
+ .rail-footer .product-switch{order:3}.rail-footer [data-page=settings]{order:2}.rail-footer [data-page=analytics]{order:1}
+ .rail-expanded .rail-footer{flex-direction:row;align-items:center;padding-top:12px}
+ .rail-expanded .rail-footer .product-switch{order:0}.rail-expanded .rail-footer [data-page=settings]{margin-left:auto!important}
+ :root .app-frame>.glass-nav:has(.rail-footer .nav-item.active)::before{opacity:0}
+ :root .app-frame>.glass-nav .rail-footer .nav-item.active{background:var(--fp-selected)!important}
+ :root .app-frame>.glass-nav .rail-footer .nav-item:hover{background:var(--fp-hover)!important}
+ :root .app-frame>.glass-nav::before,:root .app-frame>.glass-nav::after{left:var(--rail-inset);right:var(--rail-inset);border-radius:7px}
+ :root .app-frame>.glass-nav::before{border:0;box-shadow:none;background:var(--fp-selected)}
+ :root .app-frame>.glass-nav .nav-item:is([data-page=calendar],[data-page=tasks]){margin-top:0!important;height:37px!important}
+ :root .app-frame>.glass-nav .nav-item:focus-visible,.rail-toggle:focus-visible,.rail-search:focus-visible,.product-switch:focus-visible{outline:2px solid var(--fp-ring);outline-offset:-2px}
+}
+
+
+
+/* v0.2.2 — CRM footer geometry, compact product chooser, bottom rail tab */
+.product-switch[aria-expanded="true"]{background:var(--fp-hover)}
+.rail-toggle{display:none}
+@media(min-width:761px){
+ :root .app-frame>.glass-nav .rail-header{justify-content:center}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-header{justify-content:flex-start}
+ :root .app-frame>.glass-nav .rail-footer{gap:8px;min-width:0}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-footer{flex-direction:row;align-items:center;justify-content:flex-start}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-footer [data-page=settings]{margin-left:auto!important}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-footer .product-switch{margin-left:0!important;order:0}
+ :root .app-frame>.glass-nav .rail-footer .product-switch{width:36px!important;min-width:36px;max-width:36px;aspect-ratio:1;border-radius:7px;box-sizing:border-box}
+ :root .app-frame>.glass-nav .rail-footer .product-switch:focus-visible{outline:2px solid var(--fp-ring);outline-offset:-2px}
+ :root .app-frame>.glass-nav .rail-toggle{display:grid;place-items:center;position:absolute;z-index:5;right:-18px;bottom:14px;width:19px;height:36px;min-height:36px;padding:0;border:1px solid var(--fp-border);border-left:0;border-radius:0 7px 7px 0;background:var(--fp-side);color:var(--fp-dim);cursor:ew-resize;touch-action:none;user-select:none;box-shadow:none}
+ :root .app-frame>.glass-nav .rail-toggle svg{width:14px;height:14px;stroke-width:1.75;pointer-events:none}
+ :root .app-frame>.glass-nav .rail-toggle:is(:hover,.is-dragging){background:var(--fp-hover);color:var(--fp-text)}
+ :root .app-frame>.glass-nav .rail-toggle:focus-visible{outline:2px solid var(--fp-ring);outline-offset:-2px}
+ #context-menu.context-menu:has(.product-menu){width:max-content!important;min-width:0!important;max-width:none!important;padding:5px!important;box-sizing:border-box}
+ #context-menu .product-menu{width:40px!important;gap:3px;padding:0;margin:0}
+ #context-menu .product-menu a{height:40px;width:40px;border-radius:7px}
+ #context-menu .product-menu img{width:32px;max-height:32px;object-fit:contain}
+}
+
+
+
+/* PLAN 0.2.5 — source-based spacing and search, calendar geometry, input states */
+:root {--plan-gap-close:8px;--plan-gap-field:12px;--plan-gap-group:24px;--plan-date-head:43px;--plan-track-head:43px;--plan-day-gap:12px;--plan-card-radius:6px;--plan-grid-line:var(--fp-border);--plan-divider:color-mix(in srgb,var(--fp-border) 52%,var(--fp-bg));}
+:root[data-theme] :is(.field,.task-heading-input,.note-editor-title,.note-editor-body):focus:not(:focus-visible){outline:none;box-shadow:none}
+:root[data-theme] .field:invalid:not(.validation-attempted){outline-color:var(--fp-ring)}
+:root[data-theme] .field.validation-attempted:invalid{outline:2px solid var(--fp-danger);outline-offset:1px}
+:root[data-theme] .field.validation-attempted:valid:not(:focus-visible){outline:none}
+:root[data-theme] select.field{appearance:none;-webkit-appearance:none;background-position:right 12px center;padding-right:36px}
+/* DATA search component: source geometry 620 / 13 / 15x18 / 11x12. */
+:root[data-theme] .plan-search-backdrop{display:flex;justify-content:center;align-items:flex-start;padding:clamp(25px,12vh,130px) 18px 18px;background:#0008;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+:root[data-theme=light] .plan-search-backdrop{background:#342e224d}
+:root[data-theme] .ux-dialog.plan-search-dialog{display:flex;flex-direction:column;gap:0;padding:0;width:min(620px,100%);max-height:min(75dvh,calc(var(--visible-height,100dvh) - 48px));overflow:hidden;border:1px solid var(--fp-border);border-radius:13px}
+.plan-search-dialog>.modal-head{display:none}.plan-search-dialog .search-controls{display:block;flex:none;margin:0;padding:0;gap:0}.plan-searchbar{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--fp-border);color:var(--fp-dim)}
+.plan-searchbar>svg{width:20px;height:20px;flex:none}.plan-searchbar input{flex:1;min-width:0;width:auto;padding:0;min-height:28px;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;font:400 17px/1.45 var(--fp-font);color:var(--fp-text);caret-color:var(--fp-text)}.plan-searchbar input::placeholder{color:var(--fp-dim)}.plan-searchbar input::-webkit-search-cancel-button{display:none}
+.plan-search-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:var(--fp-dim);padding:0;cursor:pointer}.plan-search-icon svg{width:17px;height:17px}.plan-search-icon:is(:hover,[aria-expanded=true]){background:var(--fp-hover);color:var(--fp-text)}
+.plan-search-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:16px 18px 20px;border-bottom:1px solid var(--fp-border)}.plan-search-filters[hidden]{display:none!important}.search-archive{display:flex;align-items:center;gap:8px;grid-column:1/-1;font-size:13px;color:var(--fp-muted)}
+.plan-search-dialog .search-results{overflow:auto;min-height:90px;max-height:410px;padding:8px;margin:0;flex:1 1 auto}.search-heading{font-size:12px;font-weight:550;padding:7px 10px 9px;color:var(--fp-dim)}.plan-search-dialog .search-result{display:flex;align-items:center;gap:11px;width:100%;border:0;border-radius:7px;padding:11px 12px;text-align:left;background:transparent;color:var(--fp-muted);min-height:48px;line-height:1.35}.plan-search-dialog .search-result:is(.selected,:hover){background:var(--fp-selected)}.search-result>svg{width:18px;height:18px;flex:none}.search-info{flex:1;min-width:0;display:grid;gap:4px}.search-info strong{color:var(--fp-text);font-size:14px;font-weight:560;overflow-wrap:anywhere}.plan-search-dialog .search-info small{color:var(--fp-muted);font-size:12px;line-height:1.35;margin:0}.search-enter{opacity:0;color:var(--fp-dim);font-size:13px}.search-result.selected .search-enter{opacity:1}.search-empty{padding:24px 12px;text-align:center;color:var(--fp-muted);font-size:14px}.plan-search-footer{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:11px 16px;font-size:12px;color:var(--fp-dim);border-top:1px solid var(--fp-border);flex:none}
+/* One calendar coordinate system. All timeline heights originate in track(). */
+.calendar-frame::after,.ux-calendar-grid::after{display:none!important}.calendar-scroll{border-radius:0!important;background:var(--fp-bg)!important}.ux-calendar-grid,.multi-calendar{--plan-track-head:43px;position:relative;align-items:start;padding-bottom:8px}.ux-calendar-grid .axis,.ux-calendar-grid .track-column,.multi-calendar .track-column{height:auto;min-height:0;align-self:start}.ux-calendar-grid .axis{height:calc(var(--timeline-height) + var(--plan-track-head));background:var(--fp-bg)}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .track-column{border:0!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;background-color:transparent;overflow:visible}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .track-heading{height:var(--plan-track-head);min-height:var(--plan-track-head);box-sizing:border-box;border:0!important;border-radius:0!important;background:var(--fp-side);font-size:12px;font-weight:500;line-height:1.35;position:relative;top:auto;box-shadow:none!important}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .ux-track-body{position:relative;border:0!important;border-radius:0!important;background:none!important;box-shadow:none;isolation:isolate;overflow:visible;box-sizing:border-box}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .time-rule{border:0;height:1px;background:var(--plan-grid-line);opacity:1;left:0;right:0}:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .time-rule.half{opacity:.55}
+.ux-calendar-grid .track-column::after,.multi-tracks .ux-track::after{content:'';position:absolute;inset:0;pointer-events:none;border-bottom:1px solid var(--plan-grid-line);border-right:1px solid var(--plan-grid-line);z-index:5}
+.ux-calendar-grid .track-column:nth-child(2)::after,.three-v2 .multi-tracks .ux-track:first-child::after,.week-v2 .multi-day:first-of-type .ux-track::after{border-left:1px solid var(--plan-grid-line)}
+.ux-calendar-grid .track-column:nth-child(2) .track-heading,.three-v2 .multi-tracks .ux-track:first-child .track-heading{border-top-left-radius:9px!important}.ux-calendar-grid .track-column:last-child .track-heading,.three-v2 .multi-tracks .ux-track:last-child .track-heading{border-top-right-radius:9px!important}
+.ux-calendar-grid .track-column:nth-child(2)::after,.three-v2 .multi-tracks .ux-track:first-child::after{border-radius:9px 0 0 9px;border-top:1px solid var(--plan-grid-line)}.ux-calendar-grid .track-column:last-child::after,.three-v2 .multi-tracks .ux-track:last-child::after{border-radius:0 9px 9px 0;border-top:1px solid var(--plan-grid-line)}
+.multi-calendar{grid-template-columns:var(--axis-width) repeat(var(--days),minmax(130px,1fr));min-width:calc(var(--axis-width) + var(--days)*130px);column-gap:0}.multi-calendar .multi-day{border:0!important;min-width:0;position:relative}.multi-calendar .multi-axis{align-self:stretch;background:var(--fp-bg);z-index:6}.multi-calendar .multi-date{height:var(--plan-date-head);min-height:var(--plan-date-head);font:500 12px/1.35 var(--fp-font);box-sizing:border-box;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.multi-calendar .multi-tracks{align-items:flex-start;position:relative}.three-v2{grid-template-columns:var(--axis-width) repeat(3,minmax(280px,1fr));min-width:calc(var(--axis-width) + 840px + 24px);column-gap:0}.three-v2 .multi-day:not(:nth-child(2)){margin-left:var(--plan-day-gap)}.three-v2 .track-heading{position:relative!important;top:auto!important}.week-v2 .multi-day:nth-child(2) .track-heading{border-top-left-radius:9px!important}.week-v2 .multi-day:last-child .track-heading{border-top-right-radius:9px!important}.week-v2 .multi-day .ux-track::after{border-top:1px solid var(--plan-grid-line)}.week-v2 .multi-day:nth-child(2) .ux-track::after{border-left:1px solid var(--plan-grid-line);border-radius:9px 0 0 9px}.week-v2 .multi-day:last-child .ux-track::after{border-radius:0 9px 9px 0}
+.ux-calendar-grid .axis-label,.multi-calendar .axis-label{font:400 12px/1.35 var(--fp-font);font-variant-numeric:tabular-nums;left:auto;right:10px;text-align:right;transform:translateY(-50%)!important;white-space:nowrap}.ux-calendar-grid .axis-label:last-child,.multi-calendar .axis-label:last-child{transform:translateY(-85%)!important}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .ux-event{box-sizing:border-box;min-height:0!important;min-width:0!important;border-radius:var(--plan-card-radius)!important;overflow:hidden;max-width:100%;margin:0;padding:5px 7px;line-height:1.25;contain:paint}.ux-event.compact{padding:2px 5px!important}.ux-event .event-title,.ux-event .event-time,.ux-event .event-meta{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ux-event .preview-outline{overflow:hidden;border-radius:inherit}.preview-outline rect{rx:var(--plan-card-radius)}.ux-event .preview-fill{border-radius:0!important}.ux-event.preview-active .preview-timer{max-width:100%;overflow:hidden}.ux-event.compact .event-title{font-size:11px;line-height:1.15}
+/* Lists and dialogs: spacing derived from guide 4/8/12/16/24. */
+:root[data-theme] .ux-dialog .form-field{display:flex;flex-direction:column;gap:6px;margin:0}.ux-dialog .form-field>.form-label{margin:0;font:400 13px/1.45 var(--fp-font)}.ux-dialog .form-grid{gap:16px 12px}.ux-dialog .modal-head{margin:0 0 20px;align-items:center;gap:12px}.ux-dialog .modal-head h2{font-size:19px;line-height:1.3;font-weight:560;margin:0;letter-spacing:-.02em}.ux-dialog :is(h3,.form-section-title){font-size:15px;line-height:1.35;font-weight:560;margin:16px 0 8px}.ux-dialog form:not(.form-grid){display:flex;flex-direction:column;gap:16px}.ux-dialog form .form-grid{margin:0}.ux-dialog .modal-actions{gap:8px}.ux-dialog .form-help{font-size:12px;line-height:1.45}.ux-dialog .field{font-size:14px;line-height:1.45}.ux-dialog .task-heading-input{font-size:19px;line-height:1.35}.ux-dialog .modal-close{width:32px;height:32px;min-height:32px;padding:0}.ux-dialog .task-comment{line-height:1.45}.ux-dialog .list-live-preview{flex-direction:column;justify-content:center;gap:8px;padding:0 0 4px;line-height:1.35;font-size:15px;font-weight:500;text-align:center}.list-live-preview .list-glyph{width:56px;height:56px;border-radius:14px}.list-live-preview .list-glyph svg{width:27px;height:27px}.list-choice-group{display:grid;gap:8px}.list-choice-group>.form-label{font-size:13px;line-height:1.45}.list-color-grid,.list-icon-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.list-color-choice,.list-icon-choice{display:grid;place-items:center;width:100%;height:40px;padding:0;border:0;background:transparent;cursor:pointer;border-radius:8px;color:var(--fp-muted)}.list-color-choice span{width:26px;height:26px;display:block;border-radius:50%;background:var(--swatch);outline:2px solid transparent;outline-offset:3px}.list-color-choice[aria-pressed=true] span{outline-color:var(--fp-text)}.list-color-choice:hover{background:var(--fp-hover)}.list-icon-choice{background:var(--fp-field)}.list-icon-choice svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.55}.list-icon-choice[aria-pressed=true]{background:var(--choice-color);color:#fff}.list-icon-choice:not([aria-pressed=true]):hover{background:var(--fp-hover)}
+:root[data-theme] .v2-list-row .v2-list-name,:root[data-theme] .v2-rows .task-name{font:480 15px/1.35 var(--fp-font)}.v2-rows .task-details,.list-count,.note-date{font:400 12px/1.35 var(--fp-font)}.v2-task-head h2{font-size:clamp(23px,2.1vw,30px);line-height:1.15;font-weight:500;letter-spacing:-.036em}.catalog-head{font-size:14px;line-height:1.45;padding:4px 0 16px}.catalog-head strong{font-weight:550}.v2-list-catalog .folder-item{font-size:14px;line-height:1.45;min-height:40px}.v2-list-row{gap:8px}.v2-rows .task-row{padding-block:8px;min-height:48px;border-bottom-color:var(--plan-divider)}.notes-columns .note-card .note-title{font-size:15px;line-height:1.35}.notes-columns .note-body{line-height:1.45}.note-group{font-size:12px;line-height:1.35}.settings-page h1{font-size:clamp(30px,3vw,43px);line-height:1.12;font-weight:560;letter-spacing:-.043em}.settings-page h2{font-size:19px;line-height:1.4;font-weight:560;letter-spacing:-.02em}.settings-page .form-field .form-label{font-size:13px;line-height:1.45;margin-bottom:6px}
+@media(min-width:761px){
+ :root{--axis-width:60px}
+ /* original stretch + travel; a real selection surface also supports footer icons */
+ :root .app-frame>.glass-nav::before{opacity:1!important;display:block!important;content:''!important;left:var(--glass-x,7px)!important;right:auto!important;width:var(--glass-w,36px)!important;top:var(--glass-y,100px)!important;height:var(--glass-h,37px)!important;translate:none!important;transform:none!important;border-radius:10px!important;background:rgba(165,165,165,.23)!important;border:1px solid #ffffff30!important;box-shadow:inset 0 1px 2px #ffffff20!important;backdrop-filter:blur(10px);transition:top .38s cubic-bezier(.22,.8,.25,1),left .38s cubic-bezier(.22,.8,.25,1),height .38s cubic-bezier(.22,.8,.25,1),width .38s cubic-bezier(.22,.8,.25,1),background .18s;z-index:0;pointer-events:none;box-sizing:border-box}
+ :root[data-theme=light] .app-frame>.glass-nav::before{background:#7773!important;border-color:#fff8!important}
+ :root .app-frame>.glass-nav.nav-moving:not(.nav-combined)::before{animation:glass-select .38s ease!important}:root[data-theme=light] .app-frame>.glass-nav.nav-moving:not(.nav-combined)::before{animation-name:glass-select-light!important}
+ :root .app-frame>.glass-nav.nav-combined::before{left:var(--rail-inset)!important;width:calc(100% - 2*var(--rail-inset))!important;animation:none!important}
+ :root .app-frame>.glass-nav .nav-item.active,:root .app-frame>.glass-nav .rail-footer .nav-item.active,:root .app-frame>.glass-nav.nav-combined .nav-item:is([data-page=calendar],[data-page=tasks]),:root .app-frame>.glass-nav.combine-ready .nav-item:is([data-page=calendar],[data-page=tasks]){background:transparent!important;box-shadow:none!important;border:0!important}
+ :root .app-frame>.glass-nav .nav-item.active::before{display:none!important}.glass-nav .rail-footer{position:relative;z-index:1}.glass-nav .rail-footer .nav-item{position:relative;z-index:1}
+ :root .app-frame>.glass-nav::after{background:rgba(76,146,255,.30)!important;left:var(--rail-inset)!important;right:var(--rail-inset)!important;width:auto!important;top:calc(var(--combo-y) + var(--combo-h) - 37px)!important;height:37px!important;opacity:0!important;transition:top .3s cubic-bezier(.22,.8,.25,1),height .3s cubic-bezier(.22,.8,.25,1),opacity .15s!important;pointer-events:none;border-radius:10px!important}
+ :root .app-frame>.glass-nav.combine-ready:not(.nav-combined)::after{opacity:1!important}
+ :root .app-frame>.glass-nav.combine-ready.combine-over-calendar:not(.nav-combined)::after{top:var(--combo-y)!important;height:var(--combo-h)!important}
+ :root .app-frame>.glass-nav.combine-hint:not(.nav-combined)::after{animation:plan-combine-hint .75s cubic-bezier(.22,.8,.25,1) 1!important}
+ @keyframes plan-combine-hint{0%,100%{transform:translateY(0)}45%{transform:translateY(calc(-1 * (var(--combo-h) - 37px)))}70%{transform:translateY(2px)}}
+ :root .app-frame>.glass-nav .rail-toggle{right:-20.7px;bottom:0;width:21.85px;height:72px;min-height:72px;display:block;background:transparent!important;border:0!important;border-radius:0;overflow:visible;box-shadow:none;padding:0;outline-offset:-2px}
+ :root .app-frame>.glass-nav .rail-toggle::before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--fp-border);clip-path:path('M 0 0 Q 0 7 6 13 L 16 23 Q 21.85 29 21.85 37 L 21.85 60 Q 21.85 72 9.85 72 L 0 72 Z')}
+ :root .app-frame>.glass-nav .rail-toggle::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--fp-side);clip-path:path('M 0 0 Q 0 8 6 14 L 15 23 Q 20.85 29 20.85 37 L 20.85 60 Q 20.85 71 9.85 71 L 0 71 Z')}
+ :root .app-frame>.glass-nav .rail-toggle svg{position:absolute;z-index:2;left:50%;bottom:25px;transform:translateX(-50%);width:14px;height:14px}
+ :root .app-frame>.glass-nav .rail-toggle:is(:hover,.is-dragging)::after{background:var(--fp-hover)}
+ :root .app-frame>.glass-nav .rail-search{display:flex;flex:none;height:38px;min-height:38px;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--fp-muted);cursor:pointer}.rail-search span,.rail-search kbd{display:none}.rail-expanded .rail-search span,.rail-expanded .rail-search kbd{display:block}.rail-expanded .app-frame>.glass-nav .rail-search{justify-content:flex-start;background:var(--fp-field);padding:0 12px;margin:10px 0 11px}.rail-search:hover{background:var(--fp-hover)!important;color:var(--fp-text)}.utility-right [data-action=search]{display:none!important}
+ :root .app-frame>.main-content.calendar-page{padding-left:24px!important;padding-right:24px!important}.calendar-page .calendar-toolbar{padding:0;margin-left:var(--axis-width);margin-right:0}.calendar-page .calendar-controls-capsule{width:100%;gap:12px!important;padding:0;justify-content:flex-start}.calendar-page .calendar-controls-capsule :is(.date-controls,.return-today,.calendar-mode,.calendar-add){height:43px!important;min-height:43px!important;box-sizing:border-box}.calendar-page .calendar-controls-capsule .return-today{margin-left:0!important}.calendar-page .calendar-controls-capsule .calendar-add{margin-left:auto!important;margin-right:0!important;flex:0 0 50px}.calendar-page .calendar-controls-capsule .calendar-mode{flex:none}.calendar-page .calendar-controls-capsule .date-controls{flex:0 1 270px;min-width:160px}.calendar-page .calendar-controls-capsule .calendar-add{width:50px}
+ .calendar-workspace .calendar-reminders{padding:0!important;min-width:240px}.split-handle{width:24px!important;flex:0 0 24px!important}.split-handle::after{inset:0 11px;background:transparent!important;transition:background .12s}.split-handle:is(:hover,:active,:focus-visible)::after{background:#4C92FF!important}.combined .calendar-workspace .calendar-shell{flex-basis:clamp(360px,var(--split,65%),calc(100% - 264px))}.calendar-workspace .compact-reminders .v2-task-content{padding:0 0 0 4px}.compact-reminders .v2-task-head{padding-top:0}
+ .v2-list-catalog{border-right:1px solid var(--plan-divider)!important;padding:12px 24px 12px 12px!important}.v2-reminders:not(.compact-reminders){grid-template-columns:288px minmax(0,1fr)}.v2-reminders:not(.compact-reminders) .v2-task-content{padding:12px 16px 12px 24px!important}.notes-columns{gap:24px!important}.notes-folders-column,.notes-index{border-right:1px solid var(--plan-divider)!important;padding-right:24px!important}.notes-content{padding-left:0!important}
+}
+@media(max-width:760px){
+ :root{--axis-width:40px;--plan-day-gap:12px}.three-v2{grid-template-columns:var(--axis-width) repeat(3,calc(100vw - 72px));min-width:calc(var(--axis-width) + 3*(100vw - 72px));width:max-content}.week-v2{grid-template-columns:32px repeat(7,minmax(42px,1fr));min-width:326px}.week-v2 .track-heading{font-size:9px!important;padding:0 1px;letter-spacing:0}.week-v2 .event-title{font-size:9px!important}.week-v2 .event-time{font-size:8px!important}.week-v2 .ux-event{padding:2px!important}.week-v2 .axis-label{font-size:10px}.multi-calendar .axis-label{right:4px;font-size:10px}.calendar-scroll:has(.three-v2){scroll-padding-left:var(--axis-width)}.three-v2 .multi-day{scroll-snap-align:start}.calendar-controls-capsule .calendar-add{margin-left:auto!important}.calendar-controls-capsule .calendar-mode,.calendar-controls-capsule .return-today{height:43px!important;min-height:43px!important}.calendar-controls-capsule .return-today{margin-left:0!important}.ux-dialog .field{font-size:16px;min-height:44px}.list-color-choice,.list-icon-choice{height:44px}.list-color-grid,.list-icon-grid{gap:4px}.plan-search-dialog .search-results{max-height:none}.plan-search-filters{gap:12px 8px;padding:12px}.plan-searchbar{padding:12px;gap:8px}.plan-searchbar input{font-size:17px}.plan-search-footer{padding-bottom:max(14px,env(safe-area-inset-bottom))}:root[data-theme] .plan-search-backdrop{padding:0;align-items:stretch}:root[data-theme] .ux-dialog.plan-search-dialog{width:100%;max-height:100%;height:100%;border:0;border-radius:0}.plan-search-dialog .search-controls{overflow:auto;max-height:55%}
+}
+@media(prefers-reduced-motion:reduce){.glass-nav::before,.glass-nav::after{animation:none!important;transition:none!important}}
+
+
+/* Geometry and visual acceptance refinements */
+.three-v2{grid-template-columns:calc(var(--axis-width) - var(--plan-day-gap)) repeat(3,minmax(280px,1fr));column-gap:var(--plan-day-gap)}.three-v2 .multi-day:not(:nth-child(2)){margin-left:0}.three-v2 .multi-axis .axis-label{right:0}.multi-calendar .multi-date{letter-spacing:.12em}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .track-heading{position:sticky;top:0}.three-v2 .multi-date{position:sticky;top:0;background:var(--fp-bg);z-index:7}.three-v2 .track-heading{position:sticky!important;top:43px!important}.three-v2 .multi-tracks{position:static}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .ux-event{padding-block:min(5px,max(0px,calc((var(--event-px,20px) - 12px)/2)));padding-inline:min(7px,3%)}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .ux-event.compact{padding-block:min(2px,max(0px,calc((var(--event-px,20px) - 10px)/2)))!important;padding-inline:min(5px,3%)!important}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .fact-preview:not(.preview-missed){background:#494949!important}.list-color-choice,.list-icon-choice{transition:none!important}
+.list-icon-choice[aria-pressed=true]{background:var(--choice-color)!important;color:#fff!important}
+@media(min-width:761px){.combined .glass-nav.nav-combined::after{opacity:0!important;animation:none!important;transition:none!important}.rail-search:focus:not(:focus-visible){outline:none!important}.rail-toggle:focus:not(:focus-visible){outline:none!important}}
+@media(max-width:760px){.three-v2{grid-template-columns:calc(var(--axis-width) - var(--plan-day-gap)) repeat(3,calc(100vw - 72px));min-width:calc(var(--axis-width) + 3*(100vw - 72px) + 24px);width:max-content}.week-v2 .ux-event{padding-block:min(2px,max(0px,calc((var(--event-px,20px) - 10px)/2)))!important;padding-inline:2px!important}}
+
+
+
+
+/* v0.2.6 — targeted acceptance fixes */
+.plan-search-footer{justify-content:flex-end!important}.search-enter{display:none!important}
+.rail-brand{border:0;background:transparent;padding:0;cursor:pointer;color:inherit}.rail-brand img{pointer-events:none}
+:root.pointer-ui[data-theme] :is(button,a,select,[role=button],[role=menuitem],[role=separator]):focus{outline:none!important;outline-offset:0!important;box-shadow:none!important}
+:root.pointer-ui[data-theme] .ux-event:focus{outline:none!important;box-shadow:none!important}
+:root[data-theme] .context-menu :is(button,a[role=menuitem]):not(.product-menu a){justify-content:flex-start!important;text-align:left!important;align-items:center!important;gap:10px!important;white-space:normal;overflow-wrap:anywhere}
+:root[data-theme] .context-menu .note-options{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0;padding:0}
+:root[data-theme] .context-menu .note-options button{width:100%;margin-inline:0;min-width:0}
+.context-menu .context-icon{width:17px;height:17px;flex:0 0 17px}
+.pinned-group{border:1px solid var(--plan-divider);padding:8px!important;box-sizing:border-box;display:grid;gap:0;margin-bottom:8px}
+.v2-list-row{display:grid!important;grid-template-columns:26px minmax(0,1fr) 22px 24px 24px;align-items:center!important;gap:8px!important;padding:5px 4px!important;min-width:0}
+.v2-list-row .v2-list-name{align-self:center;line-height:1.35!important}.v2-list-row .pin-control,.v2-list-row .task-more{width:100%!important;min-width:0!important;height:28px!important;min-height:28px!important;display:grid!important;place-items:center!important;align-self:center;margin:0!important;padding:0!important;line-height:1!important;transform:none!important}
+.v2-list-row .list-count{text-align:center!important;display:grid;place-items:center;align-self:center;min-width:0;font-variant-numeric:tabular-nums;line-height:1!important}
+.pinned-group .folder-row{margin:0!important}.pinned-group .folder-item{margin:0!important}
+.catalog-actions{display:flex;align-items:center;gap:4px}.catalog-actions button{width:32px;min-width:32px;height:32px;min-height:32px;padding:0;line-height:1;display:grid;place-items:center}.system-divider{height:1px;background:var(--plan-divider);margin:16px 0 8px}.system-today{margin-bottom:12px!important}
+:root[data-theme] .ux-dialog:has(.system-list-rows){width:min(560px,100%);display:flex;flex-direction:column;gap:12px;padding:20px;overflow:auto}.system-help{font-size:13px;line-height:1.45;color:var(--fp-muted);margin:0 0 4px}.system-list-rows{display:grid;gap:8px}.system-list-row{display:grid;grid-template-columns:18px minmax(0,1fr) 28px 28px 30px;align-items:center;gap:8px;min-height:48px;padding:8px 10px;background:var(--fp-field);border:1px solid var(--fp-border);border-radius:8px}.system-list-row[draggable=true] .system-grip{cursor:grab}.system-grip,.system-control{display:grid;place-items:center;color:var(--fp-muted)}.system-control{background:transparent;border:0;border-radius:6px;padding:0;height:30px;width:100%;min-width:0}.system-control:hover{background:var(--fp-hover)}.system-control:disabled{opacity:.25;cursor:default}.system-control svg,.system-grip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.system-name{font-size:14px;line-height:1.35;color:var(--fp-text);overflow-wrap:anywhere}.system-name.is-hidden{color:var(--fp-dim)}.system-fixed{grid-column:span 2;font-size:10px;color:var(--fp-muted);text-align:center;line-height:1.2}
+/* Clip scrolling track surfaces against the stationary viewport. */
+:root[data-theme] .calendar-scroll{isolation:isolate}.ux-calendar-grid .track-heading,.multi-calendar .track-heading{z-index:8!important;isolation:isolate;background:var(--fp-side)!important}.three-v2 .multi-date{z-index:10!important;background:var(--fp-bg)!important}.ux-calendar-grid .ux-track,.multi-calendar .ux-track{clip-path:inset(0 round 0);isolation:isolate}.ux-calendar-grid .ux-track::after,.multi-tracks .ux-track::after{z-index:9}.multi-calendar .multi-axis,.ux-calendar-grid .axis{z-index:11!important}
+.ux-calendar-grid .ux-track::after,.multi-tracks .ux-track::after{top:var(--track-clip-top,0px);bottom:var(--track-clip-bottom,0px);border-top:1px solid var(--plan-grid-line);border-bottom:1px solid var(--plan-grid-line)}
+/* Light card colors are separate from stored category colors. */
+:root[data-theme=light] :is(.ux-calendar-grid,.multi-calendar) .ux-event:not(.confirmed-done):not(.confirmed-missed):not(.fact-preview):not(.week-future){background:color-mix(in srgb,var(--card-color,#315A91) 27%,#FFFFFF)!important;color:color-mix(in srgb,var(--card-color,#315A91) 30%,#20221E)!important}
+:root[data-theme=light] :is(.ux-calendar-grid,.multi-calendar) .ux-event.confirmed-done{background:#CFE4D3!important;color:#35634B!important;--card-color:#CFE4D3!important}
+:root[data-theme=light] :is(.ux-calendar-grid,.multi-calendar) .ux-event:is(.preview-missed,.confirmed-missed){background:#EED2CF!important;color:#873E3E!important;--card-color:#EED2CF!important}
+:root[data-theme=light] :is(.ux-calendar-grid,.multi-calendar) .ux-event:is(.fact-preview:not(.preview-missed),.week-future){background:#DCDDD6!important;color:#555950!important;--card-color:#DCDDD6!important}
+:root[data-theme=light] .ux-event :is(.event-title,.event-time,.event-meta,.preview-timer){color:inherit!important;text-shadow:none!important;opacity:1!important}
+:root[data-theme=light] .fact-preview.preview-active .preview-fill{background-image:repeating-linear-gradient(115deg,#CCD2C8 0px,#CCD2C8 12px,#DCDDD6 12px,#DCDDD6 24px)!important}
+:root[data-theme=light] .ux-event .preview-outline rect{stroke:#81877C!important}:root[data-theme=light] .ux-event .resize-grip{background:transparent!important;box-shadow:none!important;border:0!important}:root[data-theme=light] .ux-event .resize-grip::after{background:rgba(36,38,34,.34)!important}
+@media(min-width:761px){
+ :root .app-frame>.glass-nav .rail-toggle{height:94px!important;min-height:94px!important;bottom:0!important}
+ :root .app-frame>.glass-nav .rail-toggle::before{clip-path:path('M 0 0 Q 0 7 6 13 L 16 23 Q 21.85 29 21.85 37 L 21.85 94 L 0 94 Z')}
+ :root .app-frame>.glass-nav .rail-toggle::after{clip-path:path('M 0 0 Q 0 8 6 14 L 15 23 Q 20.85 29 20.85 37 L 20.85 94 L 0 94 Z')}
+ :root .app-frame>.glass-nav .rail-toggle svg{bottom:25px!important}
+ :root .app-frame>.glass-nav:is(.combine-ready,.nav-combined) .nav-item:is([data-page=calendar],[data-page=tasks]){height:37px!important;min-height:37px!important;max-height:37px!important;margin-top:0!important;transform:none!important;border-radius:7px!important}
+ :root .app-frame>.glass-nav.glass-geometry-sync::before{transition:none!important;animation:none!important;scale:none!important}
+ :root .app-frame>.glass-nav::after{left:var(--task-x,7px)!important;right:auto!important;width:var(--task-w,36px)!important;top:var(--combo-y,100px)!important;height:var(--combo-h,82px)!important;transform:none!important;transform-origin:bottom;clip-path:inset(calc(var(--combo-h,82px) - var(--task-h,37px)) 0 0 0 round 7px);transition:opacity .15s,clip-path .32s cubic-bezier(.22,.8,.25,1)!important}
+ :root .app-frame>.glass-nav.combine-ready.combine-over-calendar:not(.nav-combined)::after{top:var(--combo-y)!important;height:var(--combo-h)!important;clip-path:inset(0 round 7px);animation:none!important}
+ :root .app-frame>.glass-nav.combine-hint:not(.nav-combined):not(.combine-over-calendar)::after{animation:plan-combine-stretch .86s cubic-bezier(.22,.8,.25,1) 1!important}
+ @keyframes plan-combine-stretch{0%,100%{clip-path:inset(calc(var(--combo-h) - var(--task-h)) 0 0 0 round 7px)}48%{clip-path:inset(0 round 7px)}}
+}
+@media(max-width:760px){.v2-list-row{grid-template-columns:32px minmax(0,1fr) 24px 24px 28px}.system-list-row{grid-template-columns:16px minmax(0,1fr) 32px 32px 36px;gap:4px;padding:6px}.system-control{height:44px}.system-fixed{font-size:10px}.system-name{font-size:13px}}
+@media(prefers-reduced-motion:reduce){:root .app-frame>.glass-nav.combine-hint::after{animation:none!important}}
+
+/* CRM stage editor component geometry: 15/18 header, 18 body, 12/18 footer. */
+:root[data-theme] .ux-dialog:has(.system-list-rows){padding:0;gap:0;overflow:hidden}
+:root[data-theme] .ux-dialog:has(.system-list-rows)>.modal-head{padding:15px 18px;margin:0;border-bottom:1px solid var(--fp-border);flex:none;align-items:center}
+:root[data-theme] .ux-dialog:has(.system-list-rows)>.modal-head h2{font-size:17px;font-weight:580;letter-spacing:0}
+.ux-dialog:has(.system-list-rows)>.system-help{padding:16px 18px 12px;margin:0;flex:none}
+.ux-dialog:has(.system-list-rows)>.system-list-rows{padding:0 18px 18px;min-height:0;overflow:auto;flex:1 1 auto}
+.ux-dialog:has(.system-list-rows)>.modal-actions{position:relative;bottom:auto;margin:0;padding:12px 18px;border-top:1px solid var(--fp-border);flex:none}
+.system-list-row{padding:10px;user-select:none}.system-list-row[draggable=true]{cursor:grab}.system-list-row[draggable=true]:active{cursor:grabbing}
+.v2-list-catalog>.v2-list-row{margin-inline:9px}
+@media(max-width:760px){.ux-dialog:has(.system-list-rows)>.system-list-rows{padding-inline:12px}.ux-dialog:has(.system-list-rows)>.system-help{padding-inline:12px}.system-list-row{padding:6px}}
+
+
+
+/* v0.2.7 — continuous rail silhouette, matched to approved reference. */
+@media (min-width:761px){
+ :root .app-frame>.glass-nav .rail-toggle{right:-22px!important;width:23px!important;height:88px!important;min-height:88px!important;bottom:0!important;overflow:visible!important;}
+ :root .app-frame>.glass-nav .rail-toggle::before,:root .app-frame>.glass-nav .rail-toggle::after{content:none!important;display:none!important;}
+ :root .app-frame>.glass-nav .rail-toggle svg.rail-toggle-contour{position:absolute;inset:0!important;width:23px!important;height:88px!important;transform:none!important;overflow:visible;z-index:0;pointer-events:none;}
+ :root .app-frame>.glass-nav .rail-toggle .rail-toggle-fill{fill:var(--fp-side);stroke:none;}
+ :root .app-frame>.glass-nav .rail-toggle .rail-toggle-edge{fill:none;stroke:var(--fp-border);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:round;}
+ :root .app-frame>.glass-nav .rail-toggle svg.rail-toggle-arrow{position:absolute;left:50%;bottom:25px!important;width:14px;height:14px;transform:translateX(-50%);z-index:2;}
+}
+
+
+
+/* v0.2.8 — footer icons stay centred in their own square selection surface. */
+@media (min-width:761px){
+ :root body.rail-expanded .app-frame>.glass-nav .rail-footer .nav-item,
+ :root .app-frame>.glass-nav .rail-footer .nav-item{
+   padding:0!important;display:grid;place-items:center;place-content:center;
+   grid-template:1fr / 1fr;gap:0;min-width:36px;max-width:36px;
+ }
+ :root .app-frame>.glass-nav .rail-footer .nav-item[hidden]{display:none}
+ :root .app-frame>.glass-nav .rail-footer .nav-item svg{margin:0;justify-self:center;align-self:center;}
+}
+
+
+
+/* Fixed calendar viewport: sticky headings, independent visible contour. */
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar){padding-bottom:0;min-height:100%}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .ux-track{clip-path:none!important;isolation:auto;overflow:visible!important}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .ux-track::after{display:none!important}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .track-heading{position:sticky!important;top:0!important;z-index:8!important;isolation:isolate;background:var(--fp-side)!important}
+:root[data-theme] .three-v2 .multi-date{position:sticky!important;top:0!important;z-index:10!important;background:var(--fp-bg)!important}
+:root[data-theme] .three-v2 .track-heading{top:var(--plan-date-head,43px)!important}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .ux-track-body{clip-path:var(--plan-body-clip,none);isolation:isolate}
+:root[data-theme] .calendar-frame{position:relative;min-height:0}
+.plan-calendar-contour{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden;z-index:12;display:block;color:var(--plan-grid-line);shape-rendering:geometricPrecision}
+.plan-calendar-contour path,.plan-calendar-contour rect{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .axis-label{visibility:var(--plan-axis-label-visibility,visible)}
+
+
+
+/* Overlay is confined to the same viewport as calendar content. */
+:root[data-theme] .calendar-frame{overflow:hidden;isolation:isolate;min-width:0}
+.plan-calendar-contour{max-width:100%;max-height:100%}
+
+
+
+/* Fixed header layer: the source labels keep their layout space; only the
+   timeline content scrolls. A single physical header surface per day avoids
+   sticky paint artefacts on scrolling and compositor transitions. */
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .track-heading,
+:root[data-theme] .three-v2 .multi-date{position:relative!important;top:auto!important;opacity:0!important;pointer-events:none}
+.plan-calendar-heads{position:absolute;z-index:11;overflow:hidden;pointer-events:none;isolation:isolate;box-sizing:border-box}
+.plan-calendar-head-group{position:absolute;overflow:hidden;box-sizing:border-box;border-radius:9px 9px 0 0;background:var(--fp-side)}
+.plan-calendar-fixed-label{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;min-width:0;margin:0;padding:0 4px;box-shadow:none;border:0}
+.plan-calendar-fixed-date{background:var(--fp-bg);padding:0 8px}
+
+
+
+/* A scrollport mask is fixed to the viewport, never to the moving timeline.
+   Native clipping is applied during compositor scrolling, before painting. */
+:root[data-theme] .calendar-scroll{clip-path:var(--plan-viewport-clip,inset(var(--plan-viewport-head,43px) 0 0 0));isolation:isolate}
+:root[data-theme] .calendar-scroll:has(.three-v2){--plan-viewport-head:86px}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .ux-track-body{clip-path:none!important;overflow:hidden!important;isolation:isolate}
+:root[data-theme] :is(.ux-calendar-grid,.multi-calendar) .axis-label{visibility:visible!important}
+.plan-calendar-heads{z-index:11}
+
+
+
+/* Align the combined reminder picker with the existing calendar controls. */
+@media (min-width:761px){
+ .calendar-workspace:has(.calendar-reminders) .calendar-toolbar{height:43px;min-height:43px;}
+ .calendar-workspace .compact-reminders .v2-task-head > .task-list-picker.field{height:43px;min-height:43px;max-height:43px;box-sizing:border-box;flex:0 0 100%;width:100%;}
+}
+
+
+
+/* v0.2.14: restore desktop rail geometry before first paint; reconcile later resizes. */
+@media(min-width:761px){
+ :root body.glass-boot .app-frame,:root body.glass-boot .app-frame>.glass-nav{transition:none!important}
+ :root body.glass-boot .app-frame>.glass-nav::before,
+ :root body .app-frame>.glass-nav.glass-observed-resize::before,
+ :root body .app-frame>.glass-nav.glass-geometry-sync::before{transition:none!important;animation:none!important;scale:none!important}
+ :root body.glass-boot .app-frame>.glass-nav::after,
+ :root body .app-frame>.glass-nav.glass-observed-resize::after{transition:none!important;animation:none!important}
+}
+
+
+
+/* v0.2.15: one geometry for pinned and regular reminder-list rows. */
+.v2-list-catalog { --list-inset: 8px; --list-row-radius: 10px; }
+@media(min-width:761px){
+ .v2-reminders:not(.compact-reminders){grid-template-columns:320px minmax(0,1fr)}
+}
+.v2-list-catalog > .pinned-group {
+ border:1px solid var(--fp-border); border-radius:12px; padding:var(--list-inset)!important;
+ gap:4px; margin:4px 0 8px; background:var(--fp-field);
+}
+.v2-list-catalog .v2-list-row {
+ grid-template-columns:26px minmax(0,1fr) 18px 22px 24px;
+ gap:8px!important; padding:8px 10px!important; min-height:48px;
+ border-radius:var(--list-row-radius); box-sizing:border-box;
+}
+.v2-list-catalog > .v2-list-row { margin:2px calc(var(--list-inset) + 1px); }
+.v2-list-catalog .pinned-group > .v2-list-row {margin:0;}
+.v2-list-catalog .v2-list-row .v2-list-name { font:400 15px/1.35 var(--fp-font)!important; text-align:left; justify-content:flex-start; padding:0!important; min-height:0; }
+.v2-list-catalog .v2-list-row.selected .v2-list-name { color:var(--fp-text); }
+.v2-list-catalog .v2-list-row .list-glyph {justify-self:center;align-self:center;}
+.v2-list-catalog .v2-list-row .pin-control,.v2-list-catalog .v2-list-row .task-more {color:var(--fp-muted); justify-self:center;align-self:center;}
+.v2-list-catalog .v2-list-row .pin-svg {transform:rotate(42deg);}
+.v2-list-catalog .v2-list-row .list-more-svg {width:16px;height:16px;fill:currentColor;display:block;}
+.v2-list-catalog .v2-list-row .list-count {font-size:13px;}
+.v2-list-catalog > .folder-item {padding-inline:10px;border-radius:var(--list-row-radius);}
+@media(max-width:760px){
+ .v2-list-catalog .v2-list-row {grid-template-columns:32px minmax(0,1fr) 28px 24px 32px;gap:6px!important;padding:8px 10px!important;}
+ .v2-list-catalog .v2-list-row .pin-control,.v2-list-catalog .v2-list-row .task-more {height:36px!important;min-height:36px!important;}
+}
+
+
+
+/* v0.2.16 — combined calendar: keep the complete toolbar inside its own pane. */
+@media (min-width:761px){
+ .combined .calendar-workspace:has(.split-handle){--plan-split-min:calc(var(--axis-width) + 200px + 104px + 50px + 36px + 100px);overflow-x:auto;overflow-y:hidden;}
+ .combined .calendar-workspace:has(.split-handle) .calendar-shell{flex-basis:clamp(var(--plan-split-min),var(--split,65%),calc(100% - 264px));min-width:var(--plan-split-min);}
+ .combined .calendar-workspace:has(.split-handle) .calendar-controls-capsule .date-controls{min-width:200px;}
+}
+
+
+
+/* v0.2.19: category editor shares the CRM system-list editor component. */
+.ux-dialog .category-editor{display:grid;align-content:start;gap:8px;}
+.ux-dialog .category-editor .category-rows{display:grid;gap:8px;}
+.ux-dialog .category-editor .category-row{grid-template-columns:18px minmax(0,1fr) 28px 28px 30px;}
+.ux-dialog .category-editor .category-grip{cursor:grab;}
+:root[data-theme] .ux-dialog .category-editor .category-label.field{min-width:0;width:100%;margin:0;padding:4px 6px;min-height:30px;height:30px;box-shadow:none;background:transparent;border:0;border-radius:6px;color:var(--fp-text);font-size:14px;line-height:1.35;}
+:root[data-theme] .ux-dialog .category-editor .category-label.field:focus{background:var(--fp-bg);outline:none;}
+.ux-dialog .category-editor .category-new-row{grid-template-columns:18px minmax(0,1fr) 30px;}
+.ux-dialog .category-editor .category-remove:hover{color:var(--fp-danger,#e99c98);}
+@media(max-width:480px){.ux-dialog .category-editor .category-row{grid-template-columns:16px minmax(0,1fr) 26px 26px 28px;gap:5px;padding:8px;}.ux-dialog .category-editor .category-label.field{font-size:16px;}}
+
+
+
+/* v0.2.20 — stable action layout for unsaved task confirmation only. */
+:root[data-theme] .ux-dialog.dirty-dialog{width:min(560px,100%);}
+.ux-dialog.dirty-dialog>p{margin:0;line-height:1.45;}
+.ux-dialog.dirty-dialog>.modal-actions{display:flex;flex-wrap:nowrap;gap:12px;align-items:center;justify-content:flex-end;margin-top:24px;padding-top:0;}
+.ux-dialog.dirty-dialog>.modal-actions>button{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:10px 14px;}
+.ux-dialog.dirty-dialog>.modal-actions>[data-action="dirty-back"]{margin-right:auto;}
+@media(max-width:600px){
+ .ux-dialog.dirty-dialog>.modal-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+ .ux-dialog.dirty-dialog>.modal-actions>button{width:100%;margin:0;min-height:44px;white-space:normal;}
+}
+
+
+
+/* Same catalog geometry and components as reminders. Folder glyphs stay neutral. */
+.note-folder-catalog .folder-glyph{background:transparent;color:var(--fp-muted)}
+.note-folder-catalog .folder-glyph svg{width:17px;height:17px;stroke-width:1.55}
+.note-folder-catalog .folder-system{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:normal;min-height:40px;padding:8px 10px!important;font:400 14px/1.45 var(--fp-font);color:var(--fp-muted);background:transparent}
+:root[data-theme] .note-folder-catalog .folder-system.selected{background:var(--fp-selected);color:var(--fp-text)}
+.note-folder-catalog .folder-system:hover{background:var(--fp-hover)}
+.note-folder-catalog .folder-system-count{font:400 13px/1.35 var(--fp-font);color:var(--fp-muted);flex:none;min-width:24px;text-align:center;margin-right:24px}
+.note-folder-catalog .folder-system:first-of-type{margin-bottom:12px}
+@media(min-width:1000px){
+ #main.notes-page>.notes-columns{grid-template-columns:320px minmax(180px,290px) minmax(0,1fr)}
+ #main.notes-page>.notes-columns>.note-folder-catalog{display:block;padding:12px 24px 12px 12px!important}
+}
+@media(max-width:999px){
+ #main .notes-folders-column.note-folder-catalog{display:none}
+ #folder-layer .notes-sidebar.note-folder-catalog{display:block;position:fixed;inset:0 auto 0 0;width:min(360px,92vw);max-width:92vw;height:100dvh;z-index:42;border-radius:0;background:var(--fp-panel,var(--paper));padding: max(16px,env(safe-area-inset-top)) 12px 16px!important;overflow-y:auto;box-shadow:0 12px 32px #0004}
+ #folder-layer .notes-scrim{display:block;position:fixed;inset:0;z-index:41;background:#0005}
+}
+
+
+
+/* Same row geometry as user folders; reserve pin/menu columns for alignment. */
+:root[data-theme] .note-folder-catalog .folder-all-row{display:grid;align-items:center;text-align:left;width:calc(100% - 2 * (var(--list-inset,8px) + 1px));background:transparent;color:var(--fp-text);border:0;white-space:normal;box-shadow:none;font:400 15px/1.35 var(--fp-font);}
+:root[data-theme] .note-folder-catalog .folder-all-row:hover{background:var(--fp-hover)}
+:root[data-theme] .note-folder-catalog .folder-all-row.selected{background:var(--fp-selected)}
+.note-folder-catalog .folder-all-row .folder-all-name{grid-column:2;min-width:0;overflow-wrap:anywhere;}
+.note-folder-catalog .folder-all-row .list-count{grid-column:4;color:var(--fp-muted)}
+
+
+
+/* Scoped CRM navsearch: CRM rc2/client/public/style.css + app.js. */
+.rail-search .crm-search-icon{display:none}
+@media(min-width:761px){
+ :root{--crm-search-bg:#f1f1f1;--crm-search-text:#202020;--crm-search-dim:#656565;--crm-search-hover:#e9e9e9;--crm-search-focus:#e3e3e3}
+ :root[data-theme=dark]{--crm-search-bg:#111;--crm-search-text:#eee;--crm-search-dim:#939393;--crm-search-hover:#242424;--crm-search-focus:#080808}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-search{
+  display:inline-flex;box-sizing:border-box;width:100%;height:38px;min-height:38px;max-height:38px;flex:none;
+  align-items:center;justify-content:flex-start;gap:7px;padding:8px 13px;margin:0 0 13px;
+  border:1px solid transparent;border-radius:8px;background:var(--crm-search-bg);color:var(--crm-search-text);
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;font-weight:450;line-height:1.45;letter-spacing:normal;
+  text-align:center;white-space:nowrap;box-shadow:none;
+ }
+ :root body.rail-expanded .app-frame>.glass-nav .rail-search .plan-search-icon{display:none}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-search .crm-search-icon{display:block;width:18px;height:18px;flex:none;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-search span{display:block;flex:1;min-width:0;text-align:center;color:inherit;font:inherit;line-height:inherit}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-search kbd{display:block;flex:none;font:inherit;font-size:12px;line-height:1.45;color:var(--crm-search-dim);white-space:nowrap;background:transparent;padding:0;border:0}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-search:hover{background:var(--crm-search-hover)!important;color:var(--crm-search-text)}
+ :root body.rail-expanded .app-frame>.glass-nav .rail-search:is(:focus,:focus-visible,:active){background:var(--crm-search-focus)!important;outline:none!important;box-shadow:none!important;border-color:transparent!important}
+}
