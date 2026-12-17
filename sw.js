@@ -1,9 +1,9 @@
-/* FlanPact PLAN PWA v0.3.11: cache public application files only. */
+/* FlanPact PLAN PWA v0.3.14: cache public application files only. */
 'use strict';
 
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'flanpact-plan-shell:' + SCOPE.href + ':';
-const CACHE = PREFIX + '0.3.11';
+const CACHE = PREFIX + '0.3.14';
 const FILES = [
   './index.html',
   './fonts/fonts.css',
@@ -31,6 +31,8 @@ const FILES = [
   './modules/time-input.js',
   './modules/quick-notes.js',
   './modules/note-task.js',
+  './modules/mobile-overlay.js',
+  './modules/touch-hold.js',
   './manifest.webmanifest',
   './favicon.ico',
   './favicon.svg',
