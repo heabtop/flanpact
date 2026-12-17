@@ -3,6 +3,7 @@ import { startApp } from '../js/app.js';
 (() => {
   'use strict';
   const root=document.documentElement, gate=document.querySelector('#fp-vault-gate'), form=gate.querySelector('form'), password=form.elements.password, repeat=form.elements.repeat, submit=form.querySelector('button[type=submit]'), err=gate.querySelector('#fp-vault-error'), title=gate.querySelector('h1'), description=gate.querySelector('#fp-vault-description'), status=document.querySelector('#fp-vault-status');
+  const filePreview=location.protocol==='file:';
   const path=location.pathname.replace(/\/index\.html$/,'/');
   const storageKey='FlanPact.PLAN.encrypted.v1:'+path;
   const enc=new TextEncoder(), dec=new TextDecoder('utf-8',{fatal:true}), aad=enc.encode('FlanPact PLAN local vault v1'), rounds=600000;
@@ -19,9 +20,9 @@ import { startApp } from '../js/app.js';
   const storage={getItem:k=>Object.hasOwn(items,k)?items[k]:null,setItem:(k,v)=>{if(!unlocked)throw Error('Хранилище заблокировано');if(failure)throw failure;v=String(v);if(items[k]===v)return;items[k]=v;schedule();},removeItem:k=>{if(failure)throw failure;if(Object.hasOwn(items,k)){delete items[k];schedule();}}};
   async function flush(){while(working)await working;if(failure)throw failure;if(pending){schedule();return flush();}}
   async function lock(){try{await flush();location.reload();}catch(e){showFailure(e);}}
-  async function acquire(){if(!navigator.locks?.request)return true;return new Promise((resolve,reject)=>{navigator.locks.request(storageKey,{ifAvailable:true},async l=>{if(!l){resolve(false);return;}resolve(true);await new Promise(r=>releaseLock=r);}).catch(reject);});}
+  async function acquire(){if(filePreview||!navigator.locks?.request)return true;return new Promise((resolve,reject)=>{navigator.locks.request(storageKey,{ifAvailable:true},async l=>{if(!l){resolve(false);return;}resolve(true);await new Promise(r=>releaseLock=r);}).catch(reject);});}
   function release(){releaseLock?.();releaseLock=null;}
-  function mode(){let record;try{record=readRaw();}catch(e){err.textContent='Хранилище браузера недоступно. Разрешите локальное хранение данных.';submit.disabled=true;return;}const first=record===null;title.textContent=first?'Создать пароль':'Вход в PLAN';description.textContent=first?'Пароль шифрует данные в этом браузере. Используйте длинную уникальную парольную фразу.':'Введите пароль от локального хранилища этого браузера.';gate.querySelector('#fp-vault-repeat').hidden=!first;repeat.required=first;password.autocomplete=first?'new-password':'current-password';submit.textContent=first?'Создать и открыть':'Войти';password.disabled=false;repeat.disabled=false;if(!busy)submit.disabled=false;gate.querySelector('#fp-vault-note').textContent=first?'Не менее 12 символов. Восстановить забытый пароль невозможно.':'Данные хранятся на этом устройстве. Серверного аккаунта нет.';}
+  function mode(){let record;try{record=readRaw();}catch(e){description.textContent='Локальное хранилище недоступно.';err.textContent=filePreview?'Браузер ограничил локальное хранилище. Откройте PLAN через localhost по инструкции README.':'Хранилище браузера недоступно. Разрешите локальное хранение данных.';password.disabled=true;repeat.disabled=true;submit.disabled=true;return;}const first=record===null;title.textContent=first?'Создать пароль':'Вход в PLAN';description.textContent=first?'Пароль шифрует данные в этом браузере. Используйте длинную уникальную парольную фразу.':'Введите пароль от локального хранилища этого браузера.';gate.querySelector('#fp-vault-repeat').hidden=!first;repeat.required=first;password.autocomplete=first?'new-password':'current-password';submit.textContent=first?'Создать и открыть':'Войти';password.disabled=false;repeat.disabled=false;if(!busy)submit.disabled=false;gate.querySelector('#fp-vault-note').textContent=first?'Не менее 12 символов. Восстановить забытый пароль невозможно.':'Данные хранятся на этом устройстве. Серверного аккаунта нет.';if(filePreview)gate.querySelector('#fp-vault-note').textContent+=' Локальный предпросмотр: данные отдельны от опубликованного сайта. Используйте одну вкладку.';}
   function boot(){
     unlocked=true;
     window.FlanPlanVault=Object.freeze({storage,flush,lock});
@@ -46,8 +47,15 @@ import { startApp } from '../js/app.js';
       else{try{const result=await open(raw,pw);salt=result.s;key=result.k;items=result.data;}catch(e){throw Error('Неверный пароль или повреждено локальное хранилище.');}}
       password.value='';repeat.value='';pw='';boot();await flush();
     }catch(e){if(!unlocked){key=null;salt=null;release();err.textContent=e.message||'Не удалось открыть хранилище.';mode();password.focus();}else showFailure(e);}
-    finally{pw='';busy=false;form.removeAttribute('aria-busy');if(!unlocked)submit.disabled=false;}
+    finally{pw='';busy=false;form.removeAttribute('aria-busy');if(!unlocked&&!password.disabled)submit.disabled=false;}
   });
   gate.querySelector('#fp-vault-show').addEventListener('click',e=>{const show=password.type==='password';password.type=repeat.type=show?'text':'password';e.currentTarget.setAttribute('aria-pressed',String(show));e.currentTarget.textContent=show?'Скрыть':'Показать';});
-  if(!window.isSecureContext||!crypto.subtle){err.textContent='Для шифрования необходим HTTPS (или localhost для проверки).';submit.disabled=true;}else{mode();password.focus();}
+  gate.dataset.vaultReady='true';
+  err.textContent='';
+  gate.querySelector('#fp-vault-show').disabled=false;
+  if(!window.isSecureContext||!globalThis.crypto?.subtle){
+    description.textContent='Запуск недоступен в этом браузере.';
+    err.textContent='Для шифрования необходим HTTPS (или localhost для проверки).';
+    submit.disabled=true;
+  }else{mode();if(!password.disabled)password.focus();}
 })();

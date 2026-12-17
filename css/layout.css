@@ -86,7 +86,7 @@ div.v2-list-row[data-list-drop],div.v2-list-row[data-folder-drop]{cursor:pointer
 
 
 /* Parent title emphasis; consistent optical centers for tree and menu actions. */
-:root[data-theme] .v2-rows .task-row.is-parent-task .task-name{font-weight:650;}
+:root[data-theme] .v2-rows .task-row.is-parent-task .task-name{font-weight:800;}
 :root[data-theme] .v2-rows .task-row > :is([data-action="collapse-tree"],[data-action="task-options"]){width:24px;min-width:24px;height:36px;min-height:36px;flex:0 0 24px;box-sizing:border-box;display:grid;place-items:center;align-self:center;padding:0!important;margin:0;line-height:1;}
 .v2-rows .task-row .task-tree-chevron,.v2-rows .task-row .task-row-ellipsis{display:block;width:16px;height:16px;flex:none;transform:none;}
 .v2-rows .task-row .task-tree-chevron{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
@@ -240,4 +240,301 @@ div.v2-list-row[data-list-drop],div.v2-list-row[data-folder-drop]{cursor:pointer
  .settings-page>.plan-settings-layout{display:flex;flex-direction:column;}
  .settings-page .plan-settings-catalog{flex:0 0 auto;overflow-x:auto;overflow-y:hidden;}
  .settings-page .plan-settings-layout>#settings-form{flex:1 1 0;}
+}
+
+/* PLAN 0.3.01: double only the gap preceding the task title and date. */
+.v2-rows .task-row > :is(.task-check, input[data-select]) + .task-open {
+  margin-inline-start: 8px;
+}
+@media (max-width: 760px) {
+  .v2-rows .task-row > :is(.task-check, input[data-select]) + .task-open {
+    margin-inline-start: 4px;
+  }
+}
+
+/* PLAN 0.3.03 — task row nesting / sibling insertion and CRM priority. */
+:root{--task-priority-orange:#CC5500;}
+:root[data-theme] .v2-rows .task-row.task-drop-nest{
+  background:var(--fp-selected);border-radius:8px;outline:none;
+}
+.v2-rows .task-row:is(.task-drop-before,.task-drop-after){outline:none;z-index:2;}
+.v2-rows .task-row:is(.task-drop-before,.task-drop-after)::after{
+  content:"";position:absolute;inset-inline-start:calc(var(--depth,0)*24px);
+  inset-inline-end:0;height:2px;background:#4C92FF;border-radius:1px;
+  pointer-events:none;z-index:3;
+}
+.v2-rows .task-row.task-drop-before::after{top:-1px;}
+.v2-rows .task-row.task-drop-after::after{bottom:-1px;}
+@media(max-width:760px){
+  .v2-rows .task-row:is(.task-drop-before,.task-drop-after)::after{
+    inset-inline-start:calc(var(--depth,0)*18px);
+  }
+}
+.task-priority-mark{
+  color:var(--task-priority-orange);font-weight:800;white-space:nowrap;
+  display:inline-block;margin-inline-end:.36em;letter-spacing:.025em;
+}
+.task-priority-menu{padding:7px 8px 10px;margin-bottom:4px;border-bottom:1px solid var(--plan-divider);}
+.task-priority-label{font:400 12px/1.35 var(--fp-font);color:var(--fp-muted);margin:0 0 7px 3px;}
+.task-priority-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:4px;}
+:root[data-theme] #context-menu .task-priority-choices button{
+  display:flex;align-items:center!important;justify-content:center!important;
+  text-align:center!important;min-width:0;width:100%;margin:0;
+  min-height:34px;padding:5px 3px;font-size:13px;border-radius:6px;gap:0!important;
+}
+:root[data-theme] #context-menu .task-priority-choices button.has-priority{
+  color:var(--task-priority-orange);font-weight:800;font-size:16px;letter-spacing:.02em;
+}
+:root[data-theme] #context-menu .task-priority-choices button[aria-checked="true"]{
+  background:var(--fp-selected);
+}
+
+/* PLAN 0.3.04 — generous drag target and inline reminder creation. */
+.v2-rows{padding-inline:8px;margin-inline:-8px;}
+.calendar-workspace .compact-reminders .v2-task-content{padding-inline:8px;}
+:root[data-theme] .v2-rows .task-row.task-drop-nest{
+  background:transparent;isolation:isolate;
+}
+:root[data-theme] .v2-rows .task-row.task-drop-nest::before{
+  content:"";position:absolute;inset:0 -8px;z-index:-1;
+  background:var(--fp-selected);border-radius:8px;pointer-events:none;
+}
+.v2-rows[data-quick-task-list] .empty-state[hidden]{display:none!important;}
+.v2-rows .task-row.quick-task-row{cursor:text;}
+.v2-rows .quick-task-title{
+  flex:1;min-width:0;margin-inline-start:8px;padding:0 4px 0 0;
+  background:transparent;border:0;outline:none!important;box-shadow:none!important;
+  color:var(--fp-text);font:480 15px/1.35 var(--fp-font);caret-color:var(--fp-text);
+}
+.v2-rows .quick-task-title::placeholder{color:var(--fp-muted);}
+.v2-rows .quick-task-check{pointer-events:none;}
+@media(max-width:760px){
+  .v2-rows{padding-inline:5px;margin-inline:-5px;}
+  :root[data-theme] .v2-rows .task-row.task-drop-nest::before{inset-inline:-5px;}
+  .v2-rows .quick-task-title{margin-inline-start:4px;}
+}
+
+/* PLAN 0.3.05 — compact task card, with advanced controls out of the main view. */
+:root[data-theme] .ux-dialog:has(#task-form){
+  min-height:0;
+}
+:root[data-theme] .ux-dialog:has(#task-form)>.modal-head{
+  margin-bottom:16px;
+}
+:root[data-theme] .ux-dialog #task-form{
+  gap:12px;
+}
+#task-form .plan-time-fields{
+  grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)) auto;
+  align-items:end;
+  gap:8px;
+}
+#task-form .plan-time-fields>.form-field{
+  grid-column:auto;min-width:0;
+}
+:root[data-theme] #task-form .task-clear-time{
+  align-self:end;min-height:38px;min-width:0;white-space:nowrap;
+  padding-inline:8px;font-size:12px;
+}
+:root[data-theme] #task-form .task-comment{
+  min-height:38px;
+}
+#task-form .note-links:empty{display:none;}
+#task-form .task-details-form{
+  border-top:1px solid var(--plan-divider,var(--fp-border));padding-top:4px;
+}
+#task-form .task-advanced-summary{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:32px;list-style:none;color:var(--fp-muted);
+  font:500 13px/1.4 var(--fp-font);
+}
+#task-form .task-advanced-summary::-webkit-details-marker{display:none;}
+#task-form .task-advanced-summary::marker{content:"";}
+#task-form .task-advanced-summary>svg{
+  width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+#task-form .task-details-form[open]>.task-advanced-summary>svg{transform:rotate(180deg);}
+#task-form .task-details-form[open]>.form-grid{padding-top:8px;}
+#task-form .task-fact-summary{
+  margin-top:12px;padding-top:10px;border-top:1px solid var(--fp-border);
+}
+#task-form .task-fact-summary h3{margin:0 0 4px;}
+#task-form .task-advanced-history{margin-top:8px;}
+:root[data-theme] .ux-dialog:has(#task-form)>.modal-actions{
+  margin-top:8px;padding-top:8px;
+}
+@media(max-width:760px){
+  #task-form .plan-time-fields{grid-template-columns:repeat(2,minmax(0,1fr)) auto;}
+  #task-form .plan-time-fields>.form-field:first-child{grid-column:1/-1;}
+  :root[data-theme] #task-form .task-clear-time{min-height:44px;padding-inline:5px;}
+  #task-form .task-advanced-summary{min-height:44px;}
+}
+@media(max-width:380px){
+  :root[data-theme] #task-form .task-clear-time{max-width:76px;white-space:normal;line-height:1.15;}
+  #task-form .plan-time-fields{gap:6px;}
+}
+@media(max-width:420px){
+  :root[data-theme] #task-form .plan-time-fields .time-icon-field{
+    padding-inline:8px;background-image:none;
+  }
+}
+
+/* PLAN 0.3.08 — compact note controls, aligned to the lower trailing edge. */
+.tray-note-wrap{position:relative;display:inline-flex;min-width:0;}
+.quick-note-controls{
+ position:absolute;z-index:8;inset-block-end:3px;inset-inline-end:5px;
+ display:flex;align-items:center;gap:3px;max-width:calc(100% - 6px);
+ opacity:0;visibility:hidden;pointer-events:none;
+}
+.quick-note-controls[data-visibility="always"],
+.ux-event:hover>.quick-note-controls,.ux-event:focus-within>.quick-note-controls,
+.tray-note-wrap:hover>.quick-note-controls,.tray-note-wrap:focus-within>.quick-note-controls{
+ opacity:1;visibility:visible;pointer-events:auto;
+}
+:root[data-theme] .quick-note-controls button{
+ min-width:0;min-height:0;width:20px;height:min(20px,max(10px,calc(var(--event-px,24px) - 4px)));
+ padding:0;border:0;border-radius:4px;box-shadow:none;
+ background:transparent;color:inherit;
+ display:grid;place-items:center;line-height:1;font-size:11px;font-weight:500;
+ font-variant-numeric:tabular-nums;cursor:pointer;
+}
+:root[data-theme] .quick-note-controls button:hover,
+:root[data-theme] .quick-note-controls button:focus-visible{
+ background:color-mix(in srgb,currentColor 14%,transparent);
+}
+.quick-note-controls :is(.quick-note-add,.source-note-link) svg{
+ width:16px;height:min(16px,max(8px,calc(var(--event-px,24px) - 6px)));fill:none;stroke:currentColor;
+ stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+:root[data-theme] .quick-note-controls .quick-note-count{width:auto;min-width:12px;padding-inline:2px;}
+.ux-event.compact>.quick-note-controls{inset-block-end:1px;inset-inline-end:3px;}
+/* Reserve text space only when compact cards actually show the controls. */
+.ux-event:has(>.quick-note-controls){--quick-note-reserve:0px;}
+.ux-event:has(>.quick-note-controls[data-visibility="always"]),
+.ux-event:is(:hover,:focus-within):has(>.quick-note-controls){--quick-note-reserve:26px;}
+.ux-event:has(>.quick-note-controls[data-visibility="always"] .quick-note-count),
+.ux-event:is(:hover,:focus-within):has(>.quick-note-controls .quick-note-count){--quick-note-reserve:48px;}
+.ux-event.compact:has(>.quick-note-controls) :is(.event-title,.event-time){padding-inline-end:var(--quick-note-reserve);}
+.ux-event.fact-preview:has(>.quick-note-controls)>.preview-timer{
+ right:calc(7px + var(--quick-note-reserve));
+ max-width:max(0px,calc(100% - 14px - var(--quick-note-reserve)));
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.ux-event.fact-preview.compact:has(>.quick-note-controls)>.preview-timer{right:calc(4px + var(--quick-note-reserve));}
+.tray-note-wrap .quick-note-controls{inset-block-end:50%;transform:translateY(50%);}
+.tray-note-wrap:has(>.quick-note-controls)>.unscheduled-card{padding-inline-end:34px;}
+.tray-note-wrap:has(.quick-note-count)>.unscheduled-card{padding-inline-end:56px;}
+@media(hover:none){
+ .quick-note-controls[data-visibility="hover"]{opacity:1;visibility:visible;pointer-events:auto;}
+ .ux-event:has(>.quick-note-controls){--quick-note-reserve:26px;}
+ .ux-event:has(>.quick-note-controls .quick-note-count){--quick-note-reserve:48px;}
+}
+:root[data-theme] .quick-note-popover{
+ position:fixed;z-index:260;width:min(330px,calc(100vw - 16px));max-height:calc(var(--visible-height,100dvh) - 16px);
+ overflow:auto;box-sizing:border-box;padding:12px;display:grid;gap:10px;
+ background:var(--fp-panel);border:1px solid var(--fp-border);border-radius:11px;box-shadow:var(--fp-shadow);
+}
+.quick-note-popover-label{font:500 13px/1.35 var(--fp-font);color:var(--fp-muted);}
+:root[data-theme] .quick-note-popover textarea{min-height:76px;max-height:200px;resize:vertical;font:400 14px/1.45 var(--fp-font);}
+.quick-note-popover-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;}
+.quick-note-popover-actions button{min-height:34px;padding:7px 12px;}
+#task-form .task-quick-journal-wrap{position:relative;min-width:0;}
+#task-form .task-quick-journal-wrap:has(.quick-journal-add) .task-advanced-summary>span{padding-inline-end:30px;}
+:root[data-theme] #task-form .quick-journal-add{
+ position:absolute;top:5px;inset-inline-end:22px;display:grid;place-items:center;
+ width:24px;min-width:24px;height:32px;min-height:32px;padding:0;
+ color:var(--fp-muted);background:transparent;border:0;border-radius:5px;box-shadow:none;
+}
+:root[data-theme] #task-form .quick-journal-add:hover,
+:root[data-theme] #task-form .quick-journal-add:focus-visible{background:var(--fp-selected);color:var(--fp-text);}
+.quick-journal-add svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+@media(max-width:760px){
+ :root[data-theme] #task-form .quick-journal-add{width:32px;min-width:32px;height:44px;min-height:44px;inset-inline-end:20px;}
+ #task-form .task-quick-journal-wrap:has(.quick-journal-add) .task-advanced-summary>span{padding-inline-end:38px;}
+}
+#task-form .task-quick-journal{border-top:1px solid var(--plan-divider,var(--fp-border));padding-top:4px;}
+#task-form .task-quick-journal[open]>.task-advanced-summary>svg{transform:rotate(180deg);}
+.quick-note-total{margin-inline-start:5px;font-weight:400;font-variant-numeric:tabular-nums;}
+.quick-note-items{display:grid;gap:6px;padding-top:4px;}
+.quick-note-entry{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:7px;background:var(--fp-field);min-width:0;}
+.quick-note-text{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.45 var(--fp-font);color:var(--fp-text);}
+.quick-note-info{display:flex;flex:none;gap:5px;align-items:flex-start;color:var(--fp-muted);}
+.quick-note-info time{display:grid;justify-items:end;gap:2px;font:400 11px/1.35 var(--fp-font);font-variant-numeric:tabular-nums;white-space:nowrap;}
+:root[data-theme] .quick-note-more{background:transparent;color:var(--fp-muted);border:0;min-width:20px;min-height:20px;padding:0;line-height:1;font-size:17px;}
+@media(max-width:760px){.quick-note-more{min-height:36px!important;min-width:28px!important;}.quick-note-popover-actions button{min-height:44px;}}
+
+/* PLAN 0.3.07 — separators only between task rows, not after the last visible row. */
+.v2-rows > .task-row:not(:has(~ .task-row)){
+  border-bottom-color:transparent;
+}
+
+/* A concrete destination and Undo are both available after exporting a quick note. */
+:root[data-theme] .toast-with-link{gap:10px;}
+.toast-with-link>span{min-width:0;}
+.toast-actions{display:flex;align-items:center;gap:4px;flex:none;}
+:root[data-theme] .toast-note-link{color:var(--link,#4c92ff);white-space:nowrap;}
+@media(max-width:460px){
+ :root[data-theme] .toast-with-link{flex-direction:column;align-items:flex-start;gap:4px;}
+ .toast-actions{align-self:flex-end;}
+}
+
+
+/* PLAN 0.3.09 — create a task from a note, and open the source by stable ID. */
+.note-card-footer:has(.note-create-task){
+ display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;
+}
+#main.notes-page .note-card-footer:has(.note-create-task) .note-date{margin:0;white-space:nowrap;flex:none;}
+:root[data-theme] #main.notes-page .note-card .note-create-task{
+ display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;
+ min-width:0;min-height:24px;padding:3px 4px;margin-inline-end:-4px;
+ color:var(--fp-muted);background:transparent;box-shadow:none;border:0;border-radius:5px;
+ font:500 12px/1.3 var(--fp-font);text-align:right;
+}
+:root[data-theme] #main.notes-page .note-card .note-create-task:is(:hover,:focus-visible){
+ color:var(--fp-text);background:var(--fp-selected);
+}
+.note-create-task svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.source-note-link svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+:root[data-theme] :is(.v2-rows .source-note-row,.modal-head .source-note-dialog){
+ display:grid;place-items:center;flex:none;width:24px;min-width:24px;height:32px;min-height:32px;padding:0;
+ color:var(--fp-muted);background:transparent;border:0;border-radius:5px;box-shadow:none;
+}
+:root[data-theme] :is(.v2-rows .source-note-row,.modal-head .source-note-dialog):is(:hover,:focus-visible){color:var(--fp-text);background:var(--fp-hover);}
+.v2-rows .source-note-row{visibility:hidden;opacity:0;pointer-events:none;}
+.v2-rows .task-row:is(:hover,:focus-within)>.source-note-row{visibility:visible;opacity:1;pointer-events:auto;}
+/* Keep the quick-note button and source navigation distinct: the former is a
+   plus-in-square icon, the latter the existing PLAN Notes pencil glyph. */
+.quick-note-controls>.source-note-calendar{display:none!important;}
+.ux-event:is(:hover,:focus-within)>.quick-note-controls>.source-note-calendar,
+.tray-note-wrap:is(:hover,:focus-within)>.quick-note-controls>.source-note-calendar{display:grid!important;}
+.ux-event:is(:hover,:focus-within):has(>.quick-note-controls .source-note-calendar):has(>.quick-note-controls .quick-note-add){--quick-note-reserve:50px;}
+.ux-event:is(:hover,:focus-within):has(>.quick-note-controls .source-note-calendar):has(>.quick-note-controls .quick-note-count){--quick-note-reserve:72px;}
+.tray-note-wrap:has(.source-note-calendar):has(.quick-note-add)>.unscheduled-card{padding-inline-end:58px;}
+.tray-note-wrap:has(.source-note-calendar):has(.quick-note-count)>.unscheduled-card{padding-inline-end:80px;}
+.quick-note-controls>button{flex:0 1 20px;min-width:0;}
+.quick-note-controls>.quick-note-count{flex:0 0 auto;}
+.quick-note-controls>button>svg{max-width:100%;}
+@media(hover:none){
+ .quick-note-controls>.source-note-calendar{display:grid!important;}
+ .v2-rows .source-note-row{visibility:visible;opacity:1;pointer-events:auto;}
+ .ux-event:has(>.quick-note-controls .source-note-calendar):has(>.quick-note-controls .quick-note-add){--quick-note-reserve:50px;}
+ .ux-event:has(>.quick-note-controls .source-note-calendar):has(>.quick-note-controls .quick-note-count){--quick-note-reserve:72px;}
+}
+@media(max-width:760px){
+ :root[data-theme] #main.notes-page .note-card .note-create-task{min-height:32px;font-size:12px;}
+ :root[data-theme] :is(.v2-rows .source-note-row,.modal-head .source-note-dialog){min-height:40px;height:40px;width:30px;min-width:30px;}
+}
+
+/* PLAN 0.3.10 — the note card action is revealed only on its own hover.
+   Keep the footer's geometry unchanged and the button reachable by keyboard. */
+@media(hover:hover){
+ :root[data-theme] #main.notes-page .notes-index .note-card .note-create-task{
+  opacity:0;pointer-events:none;
+ }
+ :root[data-theme] #main.notes-page .notes-index .note-card:hover .note-create-task,
+ :root[data-theme]:not(.pointer-ui) #main.notes-page .notes-index .note-card:focus-visible .note-create-task,
+ :root[data-theme]:not(.pointer-ui) #main.notes-page .notes-index .note-card .note-create-task:focus-visible{
+  opacity:1;pointer-events:auto;
+ }
 }

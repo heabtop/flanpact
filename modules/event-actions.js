@@ -25,7 +25,7 @@ if(!crypto.randomUUID)crypto.randomUUID=()=>{const b=crypto.getRandomValues(new 
   t.repeatAnchorDay ||=Number((t.plans[0]?.date||t.plannedDate||today).slice(8,10));
   let date=repeatDate(t.plans[0]?.date||t.plannedDate||today,t.repeat,t.repeatAnchorDay);while(date<today)date=repeatDate(date,t.repeat,t.repeatAnchorDay);
   if(date>t.repeatUntil)return;const existing=state.tasks.find(x=>x.seriesId===(t.seriesId||t.id)&&x.plannedDate===date);if(existing){t.nextOccurrenceId=existing.id;return;}
-  const next={...clone(t),id:uid(),status:'pending',done:false,completedAt:null,deletedAt:null,archivedAt:null,sessions:[],history:[],nextOccurrenceId:null,plannedDate:date,dueDate:date,createdAt:new Date(now).toISOString(),seriesId:t.seriesId||t.id};
+  const next={...clone(t),id:uid(),status:'pending',done:false,completedAt:null,deletedAt:null,archivedAt:null,sessions:[],history:[],quickNotes:[],nextOccurrenceId:null,plannedDate:date,dueDate:date,createdAt:new Date(now).toISOString(),seriesId:t.seriesId||t.id};
   next.plans=t.plans.slice(0,1).map(p=>({...p,id:uid(),date,baseline:null,outcome:null,actionVersion:0}));t.seriesId=next.seriesId;t.nextOccurrenceId=next.id;state.tasks.push(next);
  }
  function completeTask(state,t,status='done',now=Date.now()){

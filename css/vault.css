@@ -15,7 +15,7 @@ html[data-vault-locked] .app-frame,html[data-vault-locked] #modal-root,html[data
 #fp-vault-gate .vault-password{position:relative;}#fp-vault-gate .vault-password input{padding-right:86px;}
 #fp-vault-gate #fp-vault-show{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--g-muted);font:inherit;font-size:12px;cursor:pointer;padding:7px;}
 #fp-vault-gate button[type=submit]{height:44px;border:0;border-radius:8px;background:var(--g-primary);color:var(--g-primary-text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
-#fp-vault-gate button:disabled{opacity:.5;cursor:wait;}#fp-vault-gate button:focus-visible{outline:2px solid #4C92FF;outline-offset:2px;}
+#fp-vault-gate button:disabled{opacity:.5;cursor:default;}#fp-vault-gate button:focus-visible{outline:2px solid #4C92FF;outline-offset:2px;}
 #fp-vault-gate #fp-vault-error{color:#eaa09b;font-size:13px;line-height:1.5;min-height:0;}#fp-vault-gate #fp-vault-error:empty{display:none;}
 #fp-vault-gate #fp-vault-note{margin-top:16px;font-size:12px;}
 #fp-vault-status{position:fixed;right:16px;bottom:16px;z-index:2147483639;padding:12px 16px;max-width:min(420px,calc(100vw - 32px));background:#713B3B;color:#fff;border-radius:8px;font:13px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;}
