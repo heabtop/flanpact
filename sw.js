@@ -1,9 +1,9 @@
-/* FlanPact PLAN PWA v0.3.18: cache public application files only. */
+/* FlanPact PLAN PWA v0.3.19: cache public application files only. */
 'use strict';
 
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'flanpact-plan-shell:' + SCOPE.href + ':';
-const CACHE = PREFIX + '0.3.18';
+const CACHE = PREFIX + '0.3.19';
 const FILES = [
   './index.html',
   './fonts/fonts.css',
