@@ -1,9 +1,9 @@
-/* FlanPact PLAN PWA v0.3.14: cache public application files only. */
+/* FlanPact PLAN PWA v0.3.18: cache public application files only. */
 'use strict';
 
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'flanpact-plan-shell:' + SCOPE.href + ':';
-const CACHE = PREFIX + '0.3.14';
+const CACHE = PREFIX + '0.3.18';
 const FILES = [
   './index.html',
   './fonts/fonts.css',
@@ -36,13 +36,10 @@ const FILES = [
   './manifest.webmanifest',
   './favicon.ico',
   './favicon.svg',
-  './favicon-16.png',
-  './favicon-32.png',
-  './favicon-48.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/plan-white-192.png',
+  './icons/plan-white-512.png',
+  './icons/plan-white-maskable-512.png',
+  './icons/plan-white-apple-180.png'
 ].map(path => new URL(path, SCOPE).href);
 const SHELL = FILES[0];
 const ASSETS = new Set(FILES.slice(1));

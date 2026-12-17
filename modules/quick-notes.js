@@ -72,7 +72,7 @@ export function generateTaskDayReports(s,M,today=M.day(),now=new Date()){
 export function quickNoteControls(ctx,t,date){
  const source=sourceNoteButton(ctx,t,'calendar');
  const visibility=ctx.pref('quickNoteVisibility');
- const quick=date===ctx.M.day()&&!t.deletedAt&&ctx.M.bucket(t)!=='trash'&&visibility!=='hidden';
+ const quick=innerWidth>760&&!document.documentElement.hasAttribute('data-plan-phone')&&date===ctx.M.day()&&!t.deletedAt&&ctx.M.bucket(t)!=='trash'&&visibility!=='hidden';
  if(!source&&!quick)return '';
  const count=quick?taskQuickNotes(t).length:0,id=ctx.E(t.id);
  return `<span class="quick-note-controls" data-quick-note-controls data-visibility="${quick&&visibility==='always'?'always':'hover'}">${source}${quick?(count?`<button type="button" class="quick-note-count" data-action="quick-note-log" data-id="${id}" data-note-day="${date}" aria-label="Быстрые заметки: ${count}" title="Открыть журнал заметок">${count}</button>`:'')+`<button type="button" class="quick-note-add" data-action="quick-note-add" data-id="${id}" data-note-day="${date}" aria-label="Быстрая заметка" title="Создать быструю заметку">${newNoteGlyph}</button>`:''}</span>`;

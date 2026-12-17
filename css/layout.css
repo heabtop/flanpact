@@ -213,6 +213,17 @@ div.v2-list-row[data-list-drop],div.v2-list-row[data-folder-drop]{cursor:pointer
 :root[data-plan-density=compact] .v2-list-row{min-height:36px;}
 :root[data-plan-density=compact] #main.notes-page .notes-index .note-card{padding-top:6px;padding-bottom:7px;}
 :root[data-plan-motion=off] .glass-nav,:root[data-plan-motion=off] .glass-nav::before,:root[data-plan-motion=off] .glass-nav::after,:root[data-plan-motion=off] .glass-nav *,:root[data-plan-motion=off] .app-frame{transition-duration:0s!important;animation-duration:0s!important;}
+/* Notes and diary: more compact editor typography, independent of list previews. */
+:is(#inline-note,#note-form) .note-editor-body{
+ font-size:15px;line-height:1.4;
+}
+:is(#inline-note,#note-form) .note-editor-title{
+ font-size:19px;
+}
+@media(max-width:760px){
+ :is(#inline-note,#note-form) .note-editor-body{font-size:16px;}
+ :is(#inline-note,#note-form) .note-editor-title{font-size:18px;}
+}
 :root[data-plan-note-font=small] .rich-note-body{font-size:13px!important;}
 :root[data-plan-note-font=large] .rich-note-body{font-size:19px!important;}
 :root[data-plan-note-preview="0"] .note-card .note-body{display:none!important;}
@@ -606,21 +617,118 @@ div.v2-list-row[data-list-drop],div.v2-list-row[data-folder-drop]{cursor:pointer
  }
 }
 
-/* Mobile standalone reminders: navigation/actions always above the list title. */
+/* Mobile reminder and note lists share the same two-row header. */
 @media(max-width:760px){
- .v2-reminders:not(.compact-reminders) > .v2-task-content > .v2-task-head{
+ .v2-reminders:not(.compact-reminders) > .v2-task-content > .v2-task-head, .notes-index > .note-mobile-head{
   display:grid;grid-template-columns:minmax(0,1fr) auto;
   grid-template-areas:"back actions" "title title";
   align-items:center;gap:12px 8px;min-width:0;padding:4px 0 16px;
  }
- .v2-reminders:not(.compact-reminders) .v2-task-head > .catalog-back{
+ :is(.v2-reminders:not(.compact-reminders) .v2-task-head,.notes-index > .note-mobile-head) > .catalog-back{
   grid-area:back;justify-self:start;white-space:nowrap;min-width:0;
  }
- .v2-reminders:not(.compact-reminders) .v2-task-head > .v2-head-actions{
+ :is(.v2-reminders:not(.compact-reminders) .v2-task-head,.notes-index > .note-mobile-head) > .v2-head-actions{
   grid-area:actions;justify-self:end;margin-left:0;flex-wrap:nowrap;
  }
- .v2-reminders:not(.compact-reminders) .v2-task-head > h2{
+ :is(.v2-reminders:not(.compact-reminders) .v2-task-head,.notes-index > .note-mobile-head) > h2{
   grid-area:title;min-width:0;max-width:100%;margin:0;
   white-space:normal;overflow-wrap:anywhere;word-break:normal;
  }
+}
+
+@media(max-width:760px){
+ #main.notes-page .notes-columns.note-catalog-open>.note-folder-catalog{
+  display:block;min-width:0;overflow:auto;height:100%;box-sizing:border-box;border:0;
+ }
+ #main.notes-page .notes-columns.note-catalog-open>.notes-index,
+ #main.notes-page .notes-columns.has-note>.notes-index{display:none}
+ .notes-index>.note-mobile-head{flex:none}
+ .notes-content .inline-note-tools [data-action="note-back"]{
+  max-width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;
+ }
+}
+
+/* Mobile notices keep their own space above navigation and below dialogs. */
+@media(max-width:760px){
+ :root[data-theme] #toast-region{
+  right:8px;
+  bottom:calc(70px + env(safe-area-inset-bottom,0px));
+  max-width:min(240px,calc(100vw - 16px));
+  max-height:25dvh;
+  overflow:auto;
+  z-index:31;
+  gap:4px;
+  box-sizing:border-box;
+ }
+ :root[data-theme] #toast-region .toast{
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  padding:4px 8px;
+  border-radius:6px;
+  font-size:11px;
+  line-height:1.3;
+  gap:5px;
+  overflow-wrap:anywhere;
+  pointer-events:none;
+ }
+ :root[data-theme] #toast-region .toast>span{min-width:0;}
+ :root[data-theme] #toast-region .toast button{
+  pointer-events:auto;
+  font-size:11px;
+  min-height:28px;
+  padding:3px 4px;
+ }
+ #toast-region .toast-actions{gap:3px;}
+ /* Reserve only the measured height, so underlying page controls stay clear. */
+ :root[data-theme] body:has(>#toast-region:not(:empty)) #main.main-content{
+  padding-bottom:calc(78px + env(safe-area-inset-bottom,0px) + var(--mobile-toast-height,0px));
+ }
+ /* A dialog remains fully tappable; its own feedback occupies a separate strip. */
+ :root[data-theme] body:has(>#modal-root .ux-dialog)>#toast-region{
+  bottom:calc(max(0px,100dvh - var(--visible-top,0px) - var(--visible-height,100dvh)) + 4px + env(safe-area-inset-bottom,0px));
+  z-index:51;
+ }
+ :root[data-theme] body:has(>#modal-root .ux-dialog):has(>#toast-region:not(:empty)){
+  --mobile-toast-dialog-space:calc(var(--mobile-toast-height,0px) + 10px + env(safe-area-inset-bottom,0px));
+ }
+ :root[data-theme] body:has(>#toast-region:not(:empty)) #modal-root .modal-backdrop{
+  padding-bottom:var(--mobile-toast-dialog-space,8px);
+ }
+ :root[data-theme] body:has(>#toast-region:not(:empty)) #modal-root .ux-dialog{
+  max-height:calc(var(--visible-height,100dvh) - 8px - var(--mobile-toast-dialog-space,8px));
+ }
+ :root[data-theme] body:has(>#toast-region:not(:empty)) #modal-root .ux-dialog:has(#task-form){
+  min-height:min(85dvh,650px,calc(var(--visible-height,100dvh) - 8px - var(--mobile-toast-dialog-space,8px)));
+ }
+ /* Sheets and anchored overlays always stay above background feedback. */
+ :root[data-theme] body:has(>#context-menu,>#quick-note-popover,>#folder-layer)>#toast-region{
+  visibility:hidden;
+  pointer-events:none;
+ }
+}
+
+/* Quick note uses a centered dialog above the existing task, without unmounting it. */
+#quick-note-backdrop{position:fixed;inset:0;z-index:259;background:rgba(8,8,7,.55);backdrop-filter:blur(4px);}
+:root[data-theme] .quick-note-popover{width:min(480px,calc(100vw - 24px));padding:20px;gap:14px;border-radius:13px;}
+.quick-note-popover-label{font-size:19px;color:var(--fp-text);}
+:root[data-theme] .quick-note-popover textarea{min-height:144px;max-height:40dvh;font-size:16px;line-height:1.45;resize:vertical;}
+#portrait-guard{display:none;}
+:root[data-plan-landscape] #portrait-guard{
+ position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+ background:var(--fp-bg,#101014);color:var(--fp-text,#f4f4f4);text-align:center;padding:24px;
+ font:500 16px/1.45 var(--fp-font,system-ui);
+}
+:root[data-plan-landscape] body>:not(#portrait-guard){visibility:hidden!important;}
+@media(max-width:760px){
+ :root[data-theme] #task-form .quick-journal-add{color:var(--link,#4c92ff);background:rgba(76,146,255,.17);width:38px;min-width:38px;}
+ #task-form .task-quick-journal-wrap:has(.quick-journal-add) .task-advanced-summary>span{padding-inline-end:44px;}
+ :root[data-theme] .quick-note-popover{padding:16px;}
+ #settings-form{touch-action:pan-y pinch-zoom;}
+ .plan-settings-catalog{touch-action:pan-x pinch-zoom;}
+ :root :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select,[contenteditable="true"]){font-size:16px!important;}
+ :root :is(#inline-note,#note-form) .note-editor-title{font-size:18px!important;}
+ :root .task-heading-input{font-size:19px!important;}
+ :root[data-plan-note-font="large"] :is(#inline-note,#note-form) .rich-note-body[contenteditable="true"]{font-size:19px!important;}
+ :root[data-theme] #main .calendar-mode.field{width:90px;min-width:90px;max-width:90px;padding-left:6px;padding-right:20px;font-size:16px!important;}
 }

@@ -181,9 +181,26 @@ let pendingCopiedNoteId=null;let nestedTaskParent=null;let dirtyParent=null;func
 let linkParent=null,linkField=null,linkSelection=null;
 function linkDialog(field,existing=null){if(!field||!('selectionStart'in field))return;linkField=field;linkSelection=[field.selectionStart||0,field.selectionEnd||0];const selected=field.value.slice(...linkSelection);linkParent={kind:activeModal,fragment:document.createDocumentFragment()};while($('#modal-root').firstChild)linkParent.fragment.append($('#modal-root').firstChild);activeModal=null;openModal('Вставить ссылку',`<form id="link-form">${input('Текст','label',existing?.label||selected)}${input('URL','url',existing?.url||'','url','required placeholder="https://"')}</form>`,btn('close','Отмена')+btn('save-link','Сохранить','','primary-button'),'link');}
 function closeLink(){const p=linkParent;linkParent=null;$('#modal-root').replaceChildren(p.fragment);activeModal=p.kind;if(!activeModal)document.body.classList.remove('dialog-open');linkField?.focus();return true;}
+// Keep mobile feedback out of the content and dialog action areas.
+const toastRegion=$('#toast-region');
+if(typeof ResizeObserver==='function'&&toastRegion){
+ const toastLayoutObserver=new ResizeObserver(()=>{
+  const height=Math.ceil(toastRegion.getBoundingClientRect().height);
+  document.documentElement.style.setProperty('--mobile-toast-height',height+'px');
+ });
+ toastLayoutObserver.observe(toastRegion);
+}
 function toast(text,error=false,undo=false,link=null){if(!error)$$('#toast-region .toast:not(.error)').forEach(x=>x.remove());const el=document.createElement('div');el.className='toast'+(error?' error':'')+(link?' toast-with-link':'');const undoButton=undo&&M.canUndo?btn('undo','Отменить'):'';el.innerHTML=`<span>${E(text)}</span>${link?`<div class="toast-actions">${btn(link.action,E(link.label),link.id,'quiet-button toast-note-link')}${undoButton}</div>`:undoButton}`;$('#toast-region').append(el);setTimeout(()=>el.remove(),link?12000:error||undo?9000:3000);}
 function change(label,fn,{close=true,history=true,notify=true}={}){if(!persistInline())return false;try{M.change(label,fn,{history});if(close)closeModal(true);render();if(history&&notify)toast(label,false,true);queueSync();return true;}catch(e){toast(e.message,true);return false;}}
 function initTimeIntervals(){for(const f of $$('#modal-root form')){const a=f.elements.start,b=f.elements.end;if(a&&b){f.dataset.interval=String(f.id==='task-form'&&!f.dataset.id?60:(a.value&&b.value?Math.max(1,M.mins(b.value)-M.mins(a.value)):60));}}}
+// Enter from the desktop note title enters the existing rich text editor.
+document.addEventListener('keydown',e=>{
+ if(mobilePlan()||e.key!=='Enter'||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+ if(!e.target.matches('#inline-note [name=title],#note-form [name=title]'))return;
+ const editor=e.target.form?.querySelector('[data-rich-note][contenteditable="true"]');
+ if(!editor)return;e.preventDefault();e.stopImmediatePropagation();editor.focus({preventScroll:true});
+ const sel=getSelection(),range=document.createRange();range.selectNodeContents(editor);range.collapse(false);sel.removeAllRanges();sel.addRange(range);
+},true);
 // Normalize before settings and duration change handlers consume the value.
 document.addEventListener('change',e=>{if(e.target.matches('[data-time-field]'))normalizeTimeField(e.target);},true);
 document.addEventListener('focusout',e=>{if(e.target.matches('[data-time-field]')){normalizeTimeField(e.target);refreshDuration();}});
@@ -217,7 +234,42 @@ const systemThemeQuery=window.matchMedia('(prefers-color-scheme: dark)');
 systemThemeQuery.addEventListener('change',()=>{if(S().settings.theme==='system'){applyTheme();enhanceNav();}});
 /* applyTheme: modules/settings.js */
 /* updateNavigation: modules/navigation.js */
+function noteScrollKey(sel){
+ const base=view.page+sel;
+ if(sel==='.notes-list')return base+':'+view.folder;
+ if(sel==='.notes-content')return base+':'+(view.noteId||'');
+ return base;
+}
+function revealSettingsTab(){
+ if(!mobilePlan())return;
+ const catalog=$('.plan-settings-catalog'),active=catalog?.querySelector('.selected');
+ if(active&&catalog)catalog.scrollLeft+=active.getBoundingClientRect().left-catalog.getBoundingClientRect().left-(catalog.clientWidth-active.offsetWidth)/2;
+}
+let settingsSwipe=null;
+document.addEventListener('touchstart',e=>{
+ settingsSwipe=null;
+ if(!mobilePlan()||view.page!=='settings'||activeModal||mobileOverlayTop()||e.touches.length!==1||!e.target.closest('#settings-form')||e.target.closest('input,textarea,select,button,a,label,[contenteditable]')||window.visualViewport?.scale>1)return;
+ const t=e.touches[0];settingsSwipe={x:t.clientX,y:t.clientY,id:t.identifier};
+},{passive:true});
+document.addEventListener('touchmove',e=>{if(settingsSwipe&&e.touches.length!==1)settingsSwipe=null;},{passive:true});
+document.addEventListener('touchcancel',()=>{settingsSwipe=null;},{passive:true});
+document.addEventListener('touchend',e=>{
+ const g=settingsSwipe;settingsSwipe=null;if(!g||view.page!=='settings'||activeModal||mobileOverlayTop()||e.touches.length)return;
+ const t=[...e.changedTouches].find(x=>x.identifier===g.id);if(!t)return;
+ const dx=t.clientX-g.x,dy=t.clientY-g.y;
+ if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ const i=Math.max(0,SETTINGS_SECTIONS.findIndex(x=>x[0]===(ui.settingsSection||'appearance'))),next=SETTINGS_SECTIONS[i+(dx<0?1:-1)];
+ if(next){if(e.cancelable)e.preventDefault();suppressUntil=Date.now()+450;ui.settingsSection=next[0];render();revealSettingsTab();}
+},{passive:false});
+function rememberNoteScreen(catalog=ui.notes[view.page]?.catalog??true){
+ ui.notes[view.page]={folder:view.folder,noteId:view.noteId,catalog:!view.noteId&&catalog};
+}
+function mobilePlan(){return innerWidth<=760||document.documentElement.hasAttribute('data-plan-phone');}
+function normalizeMobileCalendar(){
+ if(mobilePlan()&&ui.calendarMode==='three'){ui.calendarMode='day';view.week=false;}
+}
 function render(){
+ normalizeMobileCalendar();
  const draftField=$('#quick-task input'),draftFocus=draftField===document.activeElement;
  if(quickDraft&&draftField)quickDraft.title=draftField.value;
  rollUnscheduled();ensureTaskFilter();
@@ -231,7 +283,7 @@ function render(){
  $('#main').classList.toggle('notes-page',['notes','diary'].includes(view.page));
  updateNavigation();
  let body=view.page==='calendar'?`<div class="calendar-workspace">${calendar()}${ui.combined&&innerWidth>760?`<div class="split-handle" role="separator" tabindex="0" aria-label="Ширина календаря" aria-orientation="vertical" aria-valuenow="${ui.split}"></div><aside class="calendar-reminders">${taskLists(true)}</aside>`:''}</div>`:view.page==='tasks'?taskLists():view.page==='settings'?`<section class="settings-page">${settingsContent()}<footer class="settings-footer"><a class="settings-author-link" href="http://flanpact.ru/" target="_blank" rel="noopener noreferrer" aria-label="Связаться с автором проекта — откроется в новой вкладке">Связаться с автором<span class="author-link-break"><br></span><span class="author-link-space"> </span>проекта <span aria-hidden="true">↗</span></a></footer></section>`:['notes','diary'].includes(view.page)?notes():analytics();
- $('#main').innerHTML=header()+body;$('#main').style.setProperty('--split',ui.split+'%');enhanceNav();decorateFields();ui.taskList=view.tasks;ui.date=view.date;if(['notes','diary'].includes(view.page))ui.notes[view.page]={folder:view.folder,noteId:view.noteId};ui.calendarMode=view.week?'week':ui.calendarMode==='three'?'three':'day';saveUI();$$('#settings-form input[type=checkbox]').forEach(el=>el.setAttribute('role','switch'));
+ $('#main').innerHTML=header()+body;$('#main').style.setProperty('--split',ui.split+'%');enhanceNav();decorateFields();ui.taskList=view.tasks;ui.date=view.date;if(['notes','diary'].includes(view.page))rememberNoteScreen();ui.calendarMode=view.week?'week':ui.calendarMode==='three'?'three':'day';saveUI();$$('#settings-form input[type=checkbox]').forEach(el=>el.setAttribute('role','switch'));
  // Keep analytics controls outside its scrolling report. On mobile the
  // wrapper uses display:contents, preserving the original document flow.
  if(view.page==='analytics'){
@@ -240,17 +292,26 @@ function render(){
   [...main.children].filter(el=>!el.matches('.utility-bar,.analytics-toolbar')).forEach(el=>report.append(el));
   main.append(report);
  }
- if($('#calendar-scroll')){$('#calendar-scroll').scrollTop=scroll;$('#calendar-scroll').scrollLeft=sx;}for(const sel of ['.v2-rows','.notes-list','.notes-content']){const el=$(sel);if(el)el.scrollTop=ui.scrolls[view.page+sel]||0;}if($('.calendar-reminders'))$('.calendar-reminders').scrollTop=rs;
+ if($('#calendar-scroll')){$('#calendar-scroll').scrollTop=scroll;$('#calendar-scroll').scrollLeft=sx;}for(const sel of ['.v2-rows','.notes-list','.notes-content','.notes-folders-column']){const el=$(sel);if(el)el.scrollTop=ui.scrolls[noteScrollKey(sel)]||0;}if($('.calendar-reminders'))$('.calendar-reminders').scrollTop=rs;
  if(quickDraft){
   const rows=$('[data-quick-task-list]');
   if(rows&&rows.dataset.quickTaskList===quickDraft.filter)mountQuickTask(rows,draftFocus);
   else quickDraft=null;
  }
- if(view.sidebar)renderSidebar();updateClock();refreshCalendarClip();requestAnimationFrame(layoutPanels);
+ if(view.sidebar)renderSidebar();if(view.page==='settings')revealSettingsTab();updateClock();refreshCalendarClip();requestAnimationFrame(layoutPanels);
 }
 /* layoutPanels: modules/navigation.js */
 /* layoutLists: modules/navigation.js */
-let lastTimelineScale=timelineScale();window.addEventListener('resize',()=>{if(lastTimelineScale!==timelineScale()){lastTimelineScale=timelineScale();render();}else requestAnimationFrame(layoutPanels);});
+let lastTimelineScale=timelineScale();
+window.addEventListener('resize',()=>{
+ if(document.documentElement.hasAttribute('data-plan-landscape'))return;
+ if(lastTimelineScale===timelineScale()){requestAnimationFrame(layoutPanels);return;}
+ if(['notes','diary'].includes(view.page)){
+  if(!persistInline())return;
+  view.sidebar=false;$('#folder-layer')?.remove();
+ }
+ lastTimelineScale=timelineScale();render();
+});
 /* dayTasks: modules/calendar.js */
 /* weekCalendar: modules/calendar.js */
 /* rollUnscheduled: modules/calendar.js */
@@ -447,24 +508,32 @@ function openCopiedQuickNote(id){
  render();return true;
 }
 function closeQuickNotePopover(){
- const p=$('#quick-note-popover');if(p)p.remove();window.visualViewport?.removeEventListener('resize',positionQuickNotePopover);quickNoteDraft=null;
+ const focus=quickNoteDraft?.returnFocus;
+ $('#quick-note-popover')?.remove();$('#quick-note-backdrop')?.remove();
+ window.visualViewport?.removeEventListener('resize',positionQuickNotePopover);
+ window.visualViewport?.removeEventListener('scroll',positionQuickNotePopover);
+ window.removeEventListener('resize',positionQuickNotePopover);
+ quickNoteDraft=null;if(focus?.isConnected)focus.focus({preventScroll:true});
 }
 function showQuickNotePopover(id,target,noteId=''){
  const t=find(id),n=taskQuickNotes(t).find(x=>x.id===noteId);if(!t||M.bucket(t)==='trash'||noteId&&!n)return;
  if(quickNoteDraft){$('#quick-note-popover textarea')?.focus();return;}
- quickNoteDraft={id,noteId,initialText:n?.text||'',anchor:target,rect:target?.getBoundingClientRect?.()||menuAnchorRect};
- const p=document.createElement('section');p.id='quick-note-popover';p.className='quick-note-popover';p.setAttribute('role','dialog');p.setAttribute('aria-label',noteId?'Редактировать быструю заметку':'Быстрая заметка');
+ quickNoteDraft={id,noteId,initialText:n?.text||'',returnFocus:target};
+ const p=document.createElement('section');p.id='quick-note-popover';p.className='quick-note-popover';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-label',noteId?'Редактировать быструю заметку':'Быстрая заметка');
  p.innerHTML=`<label class="quick-note-popover-label" for="quick-note-text">${noteId?'Редактировать заметку':'Быстрая заметка'}</label><textarea id="quick-note-text" class="field" rows="3" maxlength="${QUICK_NOTE_LIMIT}" placeholder="Текст заметки…" aria-label="Текст быстрой заметки">${E(n?.text||'')}</textarea><div class="quick-note-popover-actions">${btn('quick-note-cancel','Отмена')}${btn('quick-note-save','Сохранить','','primary-button')}</div>`;
- document.body.append(p);
+ const backdrop=document.createElement('div');backdrop.id='quick-note-backdrop';backdrop.setAttribute('aria-hidden','true');
+ document.body.append(backdrop,p);
  positionQuickNotePopover();window.visualViewport?.addEventListener('resize',positionQuickNotePopover);
+ window.visualViewport?.addEventListener('scroll',positionQuickNotePopover);window.addEventListener('resize',positionQuickNotePopover);
  p.querySelector('textarea').focus({preventScroll:true});
 }
 function positionQuickNotePopover(){
  const p=$('#quick-note-popover');if(!p||!quickNoteDraft)return;
- const r=quickNoteDraft.anchor?.isConnected?quickNoteDraft.anchor.getBoundingClientRect():quickNoteDraft.rect||{left:innerWidth/2,top:innerHeight/2,bottom:innerHeight/2};
- const viewport=window.visualViewport,top=viewport?.offsetTop||0,bottom=top+(viewport?.height||innerHeight);
- p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+'px';
- p.style.top=Math.max(top+8,Math.min(bottom-p.offsetHeight-8,r.bottom+6+p.offsetHeight<=bottom?r.bottom+6:r.top-p.offsetHeight-6))+'px';
+ const v=window.visualViewport,top=v?.offsetTop||0,left=v?.offsetLeft||0,width=v?.width||innerWidth,height=v?.height||innerHeight;
+ p.style.maxHeight=Math.max(1,height-16)+'px';
+ p.style.maxWidth=Math.max(1,width-16)+'px';
+ p.style.left=(left+Math.max(8,(width-p.offsetWidth)/2))+'px';
+ p.style.top=(top+Math.max(8,(height-p.offsetHeight)/2))+'px';
 }
 function quickNoteMenu(id,noteId,anchor){
  const n=taskQuickNotes(find(id)).find(x=>x.id===noteId);if(!n)return;
@@ -535,15 +604,19 @@ installMobileOverlayGuard(window,{isMobile:()=>innerWidth<=760&&!document.docume
 // Explicit save/cancel prevents accidental loss of typed text on outside click.
 document.addEventListener('click',e=>{
  if(!quickNoteDraft||e.target.closest('#quick-note-popover'))return;
- const f=$('#quick-note-text');if(f?.value.trim()){e.preventDefault();e.stopImmediatePropagation();f.focus();return;}closeQuickNotePopover();
+ e.preventDefault();e.stopImmediatePropagation();requestCloseQuickNotePopover();
 },true);
 document.addEventListener('keydown',e=>{
  if(!quickNoteDraft)return;
- if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeQuickNotePopover();}
+ if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();requestCloseQuickNotePopover();}
+ else if(e.key==='Tab'){
+  const controls=$$('#quick-note-popover textarea,#quick-note-popover button:not([disabled])'),i=controls.indexOf(document.activeElement);
+  if(controls.length){e.preventDefault();e.stopImmediatePropagation();controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus();}
+ }
  else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.closest('#quick-note-popover')){e.preventDefault();e.stopImmediatePropagation();saveQuickNote();}
 },true);
 async function action(a,id,target){
- if(!persistInline())return;
+ if(document.documentElement.hasAttribute('data-plan-landscape')||!persistInline())return;
  if(!target.closest('#context-menu')){menuAnchor=target;const r=target.getBoundingClientRect();menuAnchorRect={left:r.left,right:r.right,top:r.top,bottom:r.bottom};}closeContext();
  switch(a){
  case 'quick-note-add':if(target.dataset.noteDay===M.day())showQuickNotePopover(id,target);break;
@@ -556,14 +629,14 @@ async function action(a,id,target){
  case 'open-copied-quick-note':if(openCopiedQuickNote(id))target.closest('.toast')?.remove();break;
  case 'quick-note-delete':if(change('Быстрая заметка удалена',s=>removeQuickNote(s,id,target.dataset.noteId),{close:false}))quickNoteRefresh(id);break;
  case 'quick-note-save':saveQuickNote();break;
- case 'quick-note-cancel':closeQuickNotePopover();break;
+ case 'quick-note-cancel':if(target.textContent==='Не сохранять')closeQuickNotePopover();else requestCloseQuickNotePopover();break;
  case 'clear-demo':openModal('Удалить демонстрационные задачи?','<p>Будут удалены только пять исходных демонстрационных задач, созданные вручную записи сохранятся.</p>',btn('close','Отмена')+btn('clear-demo-confirm','Удалить демоданные','','danger-button'));break;case 'clear-demo-confirm':change('Демонстрационные задачи удалены',s=>{s.tasks=s.tasks.filter(t=>!/^demo[0-4]$/.test(t.id));});break;
 
  case 'context-cancel':closeContext();menuAnchor?.focus();break;case 'dirty-back':restoreDirty();break;case 'dirty-discard':{const next=pendingCopiedNoteId;restoreDirty();closeModal(true);if(next)openCopiedQuickNote(next);break;}case 'dirty-save':{const next=pendingCopiedNoteId;restoreDirty();saveTask();if(next&&!activeModal)openCopiedQuickNote(next);break;}
- case 'home-calendar':{if(activeModal&&!closeModal())break;if(['notes','diary'].includes(view.page))ui.notes[view.page]={folder:view.folder,noteId:view.noteId};view.page='calendar';view.date=M.day();ui.combined=false;view.week=ui.calendarMode==='week';view.sidebar=false;view.selection.clear();view.selecting=false;clearTimeout(combineTimer);combineTimer=null;combineReady=false;$('.glass-nav').classList.remove('combine-ready','combine-hint','combine-over-calendar');render();requestAnimationFrame(()=>{const el=$('#calendar-scroll');if(el){if(ui.calendarMode==='three'&&innerWidth<=760){const days=$$('.multi-day');if(days.length>1)el.scrollLeft=days[1].offsetLeft-days[0].offsetLeft;}else el.scrollLeft=0;nowScroll();}});break;}
+ case 'home-calendar':{if(activeModal&&!closeModal())break;if(['notes','diary'].includes(view.page))rememberNoteScreen();view.page='calendar';view.date=M.day();ui.combined=false;view.week=ui.calendarMode==='week';view.sidebar=false;view.selection.clear();view.selecting=false;clearTimeout(combineTimer);combineTimer=null;combineReady=false;$('.glass-nav').classList.remove('combine-ready','combine-hint','combine-over-calendar');render();requestAnimationFrame(()=>{const el=$('#calendar-scroll');if(el){if(ui.calendarMode==='three'&&innerWidth<=760){const days=$$('.multi-day');if(days.length>1)el.scrollLeft=days[1].offsetLeft-days[0].offsetLeft;}else el.scrollLeft=0;nowScroll();}});break;}
  case 'rail-toggle':ui.expanded=!ui.expanded;render();trackGlassDuringResize();break;
  case 'products':{const theme=resolvedTheme();openContext(`<div class="product-menu">${['crm','data','plan'].map(k=>`<a href="${{crm:'https://crm.flanpact.ru/',data:'https://db.flanpact.ru/',plan:'https://app.flanpact.ru/'}[k]}" target="_blank" rel="noopener noreferrer" title="${k.toUpperCase()}"><img src="${productMenuAssets[k][theme]}" width="${productMenuWidths[k]}" style="width:${productMenuWidths[k]}px" alt="${k.toUpperCase()}"></a>`).join('')}</div>`);break;}
- case 'settings-section':ui.settingsSection=id;render();break;case 'settings-categories':categoryManager();break;case 'settings-folders':folderSystemDialog(id);break;case 'local-backup-export':{const v=JSON.parse(memory.getItem('plan.local-backup')||'null');if(v?.state)FlanBackup.download(v.state,`flan-pact-local-${M.day()}.zip`);else toast('Снимок ещё не создан');break;}case 'system-lists':systemDialog();break;
+ case 'settings-section':ui.settingsSection=id;render();revealSettingsTab();break;case 'settings-categories':categoryManager();break;case 'settings-folders':folderSystemDialog(id);break;case 'local-backup-export':{const v=JSON.parse(memory.getItem('plan.local-backup')||'null');if(v?.state)FlanBackup.download(v.state,`flan-pact-local-${M.day()}.zip`);else toast('Снимок ещё не создан');break;}case 'system-lists':systemDialog();break;
  case 'system-folders':folderSystemDialog();break;
  case 'system-eye':{const x=systemDraft?.find(x=>x.id===id);if(x){x.visible=!x.visible;updateSystemRows();}break;}
  case 'system-up':case 'system-down':if(systemDraft)moveSystem(id,a==='system-up'?-1:1);break;
@@ -642,7 +715,11 @@ async function action(a,id,target){
  case 'archive-list':case 'delete-list':case 'restore-list':change(a==='delete-list'?'Список в недавно удалённых':'Состояние списка изменено',s=>{const l=s.lists.find(l=>l.id===id);if(a==='delete-list')l.deletedAt=new Date().toISOString();else if(a==='restore-list'){delete l.deletedAt;delete l.archivedAt;}else if(l.archivedAt)delete l.archivedAt;else l.archivedAt=new Date().toISOString();});break;
  case 'save-name':{const f=$('#name-form');if(!f.reportValidity())break;const name=f.elements.name.value.trim();if(!name)break;change('Название сохранено',s=>{const arr=f.dataset.kind==='folder'?s.folders:s.lists;let r=arr.find(x=>x.id===f.dataset.id);const props=f.dataset.kind==='folder'?{type:view.page==='diary'?'diary':'note'}:{color:f.elements.color.value,icon:f.elements.icon.value};if(r)Object.assign(r,{name,...props});else{r={id:M.uid(),name,...props};arr.push(r);if(f.dataset.kind==='list'){view.tasks=r.id;ui.catalog=false;}}});break;}
  case 'folders':view.sidebar=!view.sidebar;if(view.sidebar)renderSidebar();else $('#folder-layer')?.remove();break;
- case 'folder':if(!persistInline())break;inlineDraft=null;view.noteId=null;view.folder=id;view.sidebar=false;$('#folder-layer')?.remove();view.selection.clear();render();break;
+ case 'note-catalog':
+  if(!persistInline())break;
+  inlineDraft=null;view.noteId=null;view.selecting=false;view.selection.clear();
+  rememberNoteScreen(true);render();break;
+ case 'folder':inlineDraft=null;view.noteId=null;view.folder=id;rememberNoteScreen(false);view.sidebar=false;$('#folder-layer')?.remove();view.selection.clear();render();break;
  case 'new-folder':nameDialog('folder');break;
  case 'rename-folder':nameDialog('folder',id);break;
  case 'folder-options':folderOptions(id);break;
@@ -651,7 +728,7 @@ async function action(a,id,target){
  case 'note-md-import':pickNoteMarkdown();break;
  case 'note-md-export':exportNoteMarkdown();break;
  case 'new-note':noteEditor();break;
- case 'note':if(activeModal==='search'){const n=note(id);if(n){closeModal(true);view.page=n.type==='diary'?'diary':'notes';view.folder=n.deletedAt?'trash':n.archivedAt?'archive':n.folderId||'all';view.noteId=id;render();break;}}if(view.selecting){view.selection.has(id)?view.selection.delete(id):view.selection.add(id);render();}else noteEditor(id);break;
+ case 'note':if(activeModal==='search'){const n=note(id);if(n){if(!persistInline())break;inlineDraft=null;closeModal(true);view.page=n.type==='diary'?'diary':'notes';view.folder=n.deletedAt?'trash':n.archivedAt?'archive':n.folderId||'all';view.noteId=id;render();break;}}if(view.selecting){view.selection.has(id)?view.selection.delete(id):view.selection.add(id);render();}else noteEditor(id);break;
  case 'note-back':if(persistInline()){inlineDraft=null;view.noteId=null;render();}break;
  case 'save-note':if(persistNote())closeModal(true);break;
  case 'note-options':noteOptions(id);break;
@@ -760,14 +837,14 @@ document.addEventListener('click',e=>{
  // A highlighted catalog row is one hit area; explicit controls above retain priority.
  const catalogRow=clickTarget.closest('div.v2-list-row[data-list-drop],div.v2-list-row[data-folder-drop]');
  if(catalogRow){const primary=catalogRow.querySelector('.v2-list-name[data-action]');if(primary){e.preventDefault();action(primary.dataset.action,primary.dataset.id||'',primary);return;}}
- const nav=clickTarget.closest('.nav-item[data-page]');if(nav){if(!persistInline())return;if(activeModal&&!closeModal())return;const old=view.page,next=nav.dataset.page;if(['notes','diary'].includes(old))ui.notes[old]={folder:view.folder,noteId:view.noteId};if(next==='calendar'){ui.combined=innerWidth>760&&combineReady&&!ui.combined;}else ui.combined=false;combineReady=false;clearTimeout(combineTimer);combineTimer=null;$('.glass-nav').classList.remove('combine-ready','combine-hint','combine-over-calendar');$('.nav-item[data-page=calendar]').title='Календарь';inlineDraft=null;view.page=next;if(next==='tasks'&&innerWidth<=760&&old!=='tasks'&&!ui.mobileTaskVisited){ui.catalog=true;ui.mobileTaskVisited=true;}if(next==='tasks'&&pref('taskDefault')!=='last')view.tasks=startTaskList();if(['notes','diary'].includes(next)){view.folder=chosenFolder(next);view.noteId=ui.notes[next]?.folder===view.folder?ui.notes[next]?.noteId||null:null;}view.sidebar=false;view.selection.clear();view.selecting=false;$('#folder-layer')?.remove();render();return;}
+ const nav=clickTarget.closest('.nav-item[data-page]');if(nav){if(!persistInline())return;if(activeModal&&!closeModal())return;const old=view.page,next=nav.dataset.page;if(['notes','diary'].includes(old))rememberNoteScreen();if(next==='calendar'){ui.combined=innerWidth>760&&combineReady&&!ui.combined;}else ui.combined=false;combineReady=false;clearTimeout(combineTimer);combineTimer=null;$('.glass-nav').classList.remove('combine-ready','combine-hint','combine-over-calendar');$('.nav-item[data-page=calendar]').title='Календарь';inlineDraft=null;view.page=next;if(next==='tasks'&&innerWidth<=760&&old!=='tasks'&&!ui.mobileTaskVisited){ui.catalog=true;ui.mobileTaskVisited=true;}if(next==='tasks'&&pref('taskDefault')!=='last')view.tasks=startTaskList();if(['notes','diary'].includes(next)){view.folder=chosenFolder(next);view.noteId=ui.notes[next]?.folder===view.folder?ui.notes[next]?.noteId||null:null;}view.sidebar=false;view.selection.clear();view.selecting=false;$('#folder-layer')?.remove();render();return;}
  if(clickTarget.classList.contains('modal-backdrop'))closeModal();
  else if(!activeModal&&quickTaskBlank(clickTarget)){e.preventDefault();openQuickTask(quickTaskRows(clickTarget));}
 });
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='quick-task')finishQuickTask(true);if(e.target.id==='task-form')saveTask();if(e.target.id==='session-form')saveSession();});
 document.addEventListener('input',e=>{if(e.target.closest('#quick-task')&&quickDraft)quickDraft.title=e.target.value;if(e.target.matches('#name-form [name=name],#name-form [name=color],#name-form [name=icon]')){const f=e.target.form,v=$('.list-live-preview');if(v){v.innerHTML=listGlyph({color:f.elements.color.value,icon:f.elements.icon.value})+`<span>${E(f.elements.name.value||'Новый список')}</span>`;}}if(e.target.matches('[data-time-field]')){e.target.value=maskTimeInput(e.target.value);e.target.setCustomValidity('');e.target.classList.remove('validation-attempted');refreshDuration();}if(e.target.matches('#inline-note [name=body],#task-form [name=comment]'))refreshLinks(e.target);if(e.target.closest('#inline-note')){clearTimeout(inlineTimer);$('#inline-status').textContent='Сохраняю…';inlineTimer=setTimeout(persistInline,400);}if(e.target.closest('#task-form')||e.target.form?.id==='task-form'){const taskForm=e.target.form?.id==='task-form'?e.target.form:e.target.closest('#task-form');if(taskForm)taskForm.dataset.dirty='true';}if(e.target.closest('#note-form')){clearTimeout(saveTimer);$('#save-status').textContent='Сохраняю…';saveTimer=setTimeout(persistNote,400);}if(e.target.closest('.search-controls'))renderSearch();});
 document.addEventListener('change',e=>{
- if(e.target.closest('#settings-form')&&e.target.name.startsWith('pref-')){savePlanPref(e.target);return;}if(e.target.closest('#settings-form')&&['startHour','endHour','defaultDuration'].includes(e.target.name)){saveCalendarSetting(e.target);return;}if(e.target.name==='local-notifications'){try{M.change('Локальные уведомления',s=>s.settings.notifications=e.target.checked,{history:false});}catch(err){toast(err.message,true);}return;}if(e.target.matches('.calendar-mode')){ui.calendarMode=e.target.value;view.week=ui.calendarMode==='week';render();if(ui.calendarMode==='three'&&innerWidth<=760)requestAnimationFrame(()=>{const a=$$('.multi-day');if(a.length>1)$('#calendar-scroll').scrollLeft=a[1].offsetLeft-a[0].offsetLeft;});return;}if(e.target.matches('.task-list-picker')){view.tasks=e.target.value;render();return;}refreshDuration();
+ if(e.target.closest('#settings-form')&&e.target.name.startsWith('pref-')){savePlanPref(e.target);return;}if(e.target.closest('#settings-form')&&['startHour','endHour','defaultDuration'].includes(e.target.name)){saveCalendarSetting(e.target);return;}if(e.target.name==='local-notifications'){try{M.change('Локальные уведомления',s=>s.settings.notifications=e.target.checked,{history:false});}catch(err){toast(err.message,true);}return;}if(e.target.matches('.calendar-mode')){ui.calendarMode=mobilePlan()&&e.target.value==='three'?'day':e.target.value;view.week=ui.calendarMode==='week';render();if(ui.calendarMode==='three'&&innerWidth<=760)requestAnimationFrame(()=>{const a=$$('.multi-day');if(a.length>1)$('#calendar-scroll').scrollLeft=a[1].offsetLeft-a[0].offsetLeft;});return;}if(e.target.matches('.task-list-picker')){view.tasks=e.target.value;render();return;}refreshDuration();
  if(['showdiary','showanalytics'].includes(e.target.name)){try{M.change('Настройки меню',s=>{s.settings['hide'+e.target.name.slice(4)]=!e.target.checked;});updateNavigation();queueSync();}catch(err){e.target.checked=!e.target.checked;toast(err.message,true);}return;}
 
  if(e.target.name==='repeat'){const f=e.target.form,field=f.elements.repeatUntil;field.disabled=e.target.value==='none';field.required=!field.disabled;if(!field.disabled&&!field.value)openFieldDate(field);}
@@ -816,7 +893,19 @@ function positionDrag(g,x,y){
  clearDragTargets();g.preview.textContent=g.title;
  const hit=document.elementFromPoint(x,y);
  if(g.kind==='list'){const l=hit?.closest('[data-list-drop]');if(l&&l.dataset.listDrop!==g.id){g.target={list:l.dataset.listDrop};l.classList.add('drop-target');}return;}
- if(g.kind==='note'){const f=hit?.closest('[data-folder-drop]');if(f){g.target={folder:f.dataset.folderDrop};f.classList.add('drop-target');}return;}
+ if(g.kind==='note'){
+  if(innerWidth<=760&&hit?.closest('[data-action="note-catalog"]')){
+   // Keep the source mounted so the same pointer can finish the drag.
+   $('.notes-columns')?.classList.add('note-catalog-open');
+   rememberNoteScreen(true);saveUI();return;
+  }
+  const catalog=hit?.closest('.note-catalog-open > .note-folder-catalog');
+  if(catalog&&innerWidth<=760){
+   const rect=catalog.getBoundingClientRect();
+   if(y>rect.bottom-32)catalog.scrollTop+=10;
+   if(y<rect.top+32)catalog.scrollTop-=10;
+  }
+  const f=hit?.closest('[data-folder-drop]');if(f){g.target={folder:f.dataset.folderDrop};f.classList.add('drop-target');}return;}
  if(hit?.closest('.catalog-back')&&innerWidth<=760){ui.catalog=true;$('.v2-reminders')?.classList.add('catalog-open');return;}
  const row=hit?.closest('[data-row-drop]');
  if(row){
@@ -870,7 +959,7 @@ document.addEventListener('pointermove',e=>{
  const g=drag;if(!g||g.pointerId!==e.pointerId)return;const dist=Math.hypot(e.clientX-g.downX,e.clientY-g.downY);if(!g.active&&dist>HOLD_SLOP){if(g.touch&&!g.ready){stopDrag();return;}activateDrag(g);}if(g.active){if(dist>HOLD_SLOP)clearTimeout(g.selectTimer);e.preventDefault();positionDrag(g,e.clientX,e.clientY);}
 },{passive:false});
 document.addEventListener('touchmove',e=>{if(drag?.active||drag?.ready)e.preventDefault();},{passive:false});
-document.addEventListener('pointerup',e=>{swipe=null;const g=drag;if(!g||g.pointerId!==e.pointerId)return;if(g.ready&&!g.active)suppressUntil=Date.now()+500;if(g.active){suppressUntil=Date.now()+500;positionDrag(g,e.clientX,e.clientY);const dest=g.target;if(dest)change(dest.parent?'Создана подзадача':dest.row?(pref('taskSort')==='manual'?'Порядок задач изменён':'Порядок задач изменён · ручная сортировка'):'Перемещено',s=>{if(g.kind==='list'){const from=s.lists.findIndex(l=>l.id===g.id),to=s.lists.findIndex(l=>l.id===dest.list);if(!!s.lists[from].pinned!==!!s.lists[to].pinned)throw Error('Сначала измените закрепление списка');s.lists.splice(to,0,s.lists.splice(from,1)[0]);}else if(g.kind==='note'){const n=s.notes.find(n=>n.id===g.id);if(dest.folder==='archive')n.archivedAt=new Date().toISOString();else if(dest.folder==='trash')n.deletedAt=new Date().toISOString();else{n.folderId=dest.folder==='all'?'':dest.folder;delete n.archivedAt;delete n.deletedAt;}}else{const t=s.tasks.find(t=>t.id===g.id);if(dest.parent||dest.row){moveTaskByRow(s,g.id,dest);}else if(dest.list){moveTree(s,t,dest.list);}else{if(M.bucket(t,s)!=='active')throw Error('Верните задачу из архива перед планированием');M.schedule(s,t,dest.date,dest.start,dest.end,{planId:g.planId});}}},{close:false});}stopDrag();});
+document.addEventListener('pointerup',e=>{swipe=null;const g=drag;if(!g||g.pointerId!==e.pointerId)return;if(g.ready&&!g.active)suppressUntil=Date.now()+500;if(g.active){suppressUntil=Date.now()+500;positionDrag(g,e.clientX,e.clientY);const dest=g.target;if(dest)change(dest.parent?'Создана подзадача':dest.row?(pref('taskSort')==='manual'?'Порядок задач изменён':'Порядок задач изменён · ручная сортировка'):'Перемещено',s=>{if(g.kind==='list'){const from=s.lists.findIndex(l=>l.id===g.id),to=s.lists.findIndex(l=>l.id===dest.list);if(!!s.lists[from].pinned!==!!s.lists[to].pinned)throw Error('Сначала измените закрепление списка');s.lists.splice(to,0,s.lists.splice(from,1)[0]);}else if(g.kind==='note'){const n=s.notes.find(n=>n.id===g.id);if(dest.folder==='archive'){delete n.deletedAt;n.archivedAt=new Date().toISOString();}else if(dest.folder==='trash')n.deletedAt=new Date().toISOString();else{n.folderId=dest.folder==='all'?'':dest.folder;delete n.archivedAt;delete n.deletedAt;}}else{const t=s.tasks.find(t=>t.id===g.id);if(dest.parent||dest.row){moveTaskByRow(s,g.id,dest);}else if(dest.list){moveTree(s,t,dest.list);}else{if(M.bucket(t,s)!=='active')throw Error('Верните задачу из архива перед планированием');M.schedule(s,t,dest.date,dest.start,dest.end,{planId:g.planId});}}},{close:false});}stopDrag();});
 document.addEventListener('pointercancel',()=>{swipe=null;stopDrag();});
 window.addEventListener('blur',()=>{swipe=null;stopDrag();});
 // Empty-track creation: tap/click = one hour, hold then drag = chosen interval.
@@ -953,7 +1042,7 @@ document.addEventListener('pointerout',e=>{const nav=e.target.closest('.glass-na
 document.addEventListener('keydown',e=>{if(e.target.matches('.split-handle')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const w=e.target.closest('.calendar-workspace');const current=$('.calendar-shell',w).getBoundingClientRect().width/w.clientWidth*100;applyCalendarSplit(current+(e.key==='ArrowLeft'?-3:3),e.target);saveUI();}});
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('.split-handle');if(!h)return;e.preventDefault();h.setPointerCapture(e.pointerId);const workspace=h.closest('.calendar-workspace');const startOffset=e.clientX-h.getBoundingClientRect().left;const move=ev=>{const box=workspace.getBoundingClientRect();applyCalendarSplit((ev.clientX-box.left+workspace.scrollLeft-startOffset)/workspace.clientWidth*100,h);};h.addEventListener('pointermove',move);h.addEventListener('pointerup',()=>{h.removeEventListener('pointermove',move);saveUI();},{once:true});});
 document.addEventListener('contextmenu',e=>{const row=e.target.closest('[data-quick-note-id],a.plan-link,[data-swipe],[data-list-drop],[data-folder-drop],.event-card,.week-event,.unscheduled-card');if(!row)return;e.preventDefault();showContextForTarget(row);});
-document.addEventListener('scroll',e=>{if(e.target.id==='calendar-scroll'){refreshCalendarClip();ui.scrolls.calendar=e.target.scrollTop;ui.scrolls.calendarX=e.target.scrollLeft;saveUI();}else if(e.target.matches?.('.v2-rows,.notes-list,.notes-content')){for(const sel of ['.v2-rows','.notes-list','.notes-content'])if(e.target.matches(sel))ui.scrolls[view.page+sel]=e.target.scrollTop;saveUI();}},true);
+document.addEventListener('scroll',e=>{if(e.target.id==='calendar-scroll'){refreshCalendarClip();ui.scrolls.calendar=e.target.scrollTop;ui.scrolls.calendarX=e.target.scrollLeft;saveUI();}else if(e.target.matches?.('.v2-rows,.notes-list,.notes-content,.notes-folders-column')){for(const sel of ['.v2-rows','.notes-list','.notes-content','.notes-folders-column'])if(e.target.matches(sel))ui.scrolls[noteScrollKey(sel)]=e.target.scrollTop;saveUI();}},true);
 if(!pref('restoreContext')){view.page='calendar';view.date=M.day();ui.combined=false;}if((view.page==='diary'&&S().settings.hidediary)||(view.page==='analytics'&&S().settings.hideanalytics))view.page='calendar';if(pref('startMode')!=='last'){ui.calendarMode=pref('startMode');view.week=ui.calendarMode==='week';}if(pref('railStart')!=='last')ui.expanded=pref('railStart')==='expanded';if(!pref('rememberSplit'))ui.split=65;view.showCompleted=!!pref('completedDefault');if(view.page==='tasks')view.tasks=startTaskList();if(['notes','diary'].includes(view.page)){const folder=chosenFolder(view.page);if(folder!==view.folder)view.noteId=null;view.folder=folder;}if(pref('startScroll')==='now'&&view.page==='calendar'){view.date=M.day();delete ui.scrolls.calendar;}document.body.classList.add('glass-boot');ensureDayReports();render();positionGlass();observeGlassGeometry();requestAnimationFrame(()=>{positionGlass();void getComputedStyle($('.glass-nav'),'::before').width;document.body.classList.remove('glass-boot');});if(view.page==='calendar'){if(ui.scrolls.calendar!=null){$('#calendar-scroll').scrollTop=ui.scrolls.calendar;$('#calendar-scroll').scrollLeft=ui.scrolls.calendarX||0;}else if(view.date===M.day())nowScroll();}setInterval(updateClock,1000);setInterval(checkReminders,15000);makeLocalBackup();setInterval(makeLocalBackup,60000);setInterval(()=>{if(syncConfig().connected&&!activeModal)syncNow();},15000);
 const route=new URLSearchParams(location.search);if(route.has('event'))openEventControls(route.get('event'),route.get('plan'));else if(syncConfig().connected)syncNow();
 if(M.loadError)toast('Ошибка чтения данных: '+M.loadError,true);
